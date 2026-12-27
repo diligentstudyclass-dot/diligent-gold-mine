@@ -3,6 +3,10 @@ name: Build Diligent Gold Mine APK
 on:
   push:
     branches: [ main ]
+    paths:
+      - 'lib/**'
+      - 'pubspec.yaml'
+      - '.github/workflows/build-apk.yml'
   workflow_dispatch:
 
 permissions:
