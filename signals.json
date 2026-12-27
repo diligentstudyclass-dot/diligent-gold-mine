@@ -1,0 +1,143 @@
+{
+  "app_name": "DILIGENT GOLD MINE",
+  "last_updated": "2026-12-27T19:45:00Z",
+  "performance_overview": {
+    "total_signals": 34,
+    "win_rate": "72.6%",
+    "total_pips": "+1,048.6",
+    "profitable_days": "1/1"
+  },
+  "signals": [
+    {
+      "ticket": "#17812",
+      "symbol": "XAUUSD",
+      "order_type": "BUY STOP",
+      "status": "Active",
+      "grade": "A+",
+      "total_pips": "+0.0",
+      "entry": "3651.52",
+      "tp1": "3654.52",
+      "tp1_hit": false,
+      "tp2": "3656.52",
+      "tp2_hit": false,
+      "tp3": "3660.52",
+      "tp3_hit": false,
+      "sl": "3648.02",
+      "timeframe": "M30",
+      "created_at": "Dec 27, 07:15PM",
+      "timeline": [
+        {
+          "event": "Signal Created",
+          "time": "Dec 27, 07:15PM",
+          "pips": ""
+        },
+        {
+          "event": "Waiting for Entry",
+          "time": "Active",
+          "pips": ""
+        }
+      ],
+      "ai_summary": "M30 price above EMA100 by 39.43. BUY structure intact.",
+      "structure_trend": "M30 price above EMA100 by 39.43. BUY structure intact.",
+      "macd": "MACD(M30) positive",
+      "rsi": "RSI(M30)=68",
+      "volatility": "ATR=6.45 (low), London/NY overlap active.",
+      "price_plan": "Support 3647 (45pts away), target toward 3660.",
+      "risk": "Manage position size carefully."
+    },
+    {
+      "ticket": "#17794",
+      "symbol": "XAUUSD",
+      "order_type": "BUY STOP",
+      "status": "Completed",
+      "grade": "A",
+      "total_pips": "+90.0",
+      "entry": "3651.52",
+      "tp1": "3654.52",
+      "tp1_hit": true,
+      "tp2": "3656.52",
+      "tp2_hit": true,
+      "tp3": "3660.52",
+      "tp3_hit": true,
+      "sl": "3648.02",
+      "timeframe": "M30",
+      "created_at": "Dec 24, 09:18AM",
+      "timeline": [
+        {
+          "event": "Signal Created",
+          "time": "Dec 24, 09:18AM",
+          "pips": ""
+        },
+        {
+          "event": "Entry Matched",
+          "time": "Dec 24, 09:18AM",
+          "pips": ""
+        },
+        {
+          "event": "TP1 Hit",
+          "time": "Dec 24, 09:25AM",
+          "pips": ""
+        },
+        {
+          "event": "TP2 Hit",
+          "time": "Dec 24, 09:27AM",
+          "pips": ""
+        },
+        {
+          "event": "TP3 Hit",
+          "time": "Dec 24, 10:07AM",
+          "pips": "+90 Pips"
+        }
+      ],
+      "ai_summary": "M30 price above EMA100 by 39.43. BUY structure intact.",
+      "structure_trend": "M30 price above EMA100 by 39.43. BUY structure intact.",
+      "macd": "MACD(M30) positive",
+      "rsi": "RSI(M30)=73",
+      "volatility": "ATR=6.45 (low), London active.",
+      "price_plan": "Support 3647 (60pts away), target toward 3660.",
+      "risk": "Slightly overbought on M30, manage position size."
+    },
+    {
+      "ticket": "#17808",
+      "symbol": "XAUUSD",
+      "order_type": "BUY LIMIT",
+      "status": "SL Hit",
+      "grade": "A",
+      "total_pips": "-40.1",
+      "entry": "3639.04",
+      "tp1": "3642.03",
+      "tp1_hit": false,
+      "tp2": "3644.03",
+      "tp2_hit": false,
+      "tp3": "3647.43",
+      "tp3_hit": false,
+      "sl": "3635.03",
+      "timeframe": "M30",
+      "created_at": "Dec 24, 04:47PM",
+      "timeline": [
+        {
+          "event": "Signal Created",
+          "time": "Dec 24, 04:47PM",
+          "pips": ""
+        },
+        {
+          "event": "Entry Matched",
+          "time": "Dec 24, 04:48PM",
+          "pips": ""
+        },
+        {
+          "event": "SL Hit",
+          "time": "Dec 24, 04:52PM",
+          "pips": "-40 Pips"
+        }
+      ],
+      "ai_summary": "M30 price above EMA100 by 19.12. BUY structure intact.",
+      "structure_trend": "M30 price above EMA100 by 19.12. BUY structure intact.",
+      "macd": "MACD(M30) positive",
+      "rsi": "RSI(M30)=54",
+      "volatility": "ATR=5.44 (low), US - London active.",
+      "price_plan": "Support 3637 (20pts away), target toward 3660.",
+      "risk": "Stoch=99 neutral on M1, manage position size."
+    }
+  ]
+}
