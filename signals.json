@@ -1,18 +1,120 @@
 {
   "app_name": "DILIGENT GOLD MINE",
-  "last_updated": "2026-12-28T20:00:51.311380+01:00",
+  "last_updated": "2026-12-28T20:44:53.637061+01:00",
   "performance_overview": {
-    "total_signals": 30,
-    "win_rate": "60.0%",
-    "total_pips": "+314.9",
+    "total_signals": 32,
+    "win_rate": "59.4%",
+    "total_pips": "+304.9",
     "profitable_days": "1/1"
   },
   "signals": [
     {
-      "ticket": "#17892",
+      "ticket": "#17895",
       "symbol": "XAUUSD",
       "order_type": "SELL STOP",
       "status": "Active",
+      "grade": "A",
+      "total_pips": "+0.0",
+      "entry": "3601.55",
+      "tp1": "3598.55",
+      "tp1_hit": false,
+      "tp2": "3596.55",
+      "tp2_hit": false,
+      "tp3": "3592.55",
+      "tp3_hit": false,
+      "sl": "3605.55",
+      "timeframe": "M30",
+      "created_iso": "2026-12-28T20:44:53.637061+01:00",
+      "created_at": "Dec 28, 08:44PM",
+      "entry_matched": false,
+      "timeline": [
+        {
+          "event": "Signal Created",
+          "time": "Dec 28, 08:44PM",
+          "pips": ""
+        }
+      ],
+      "ai_summary": "M30 price below EMA100 by 0.31. SELL structure intact.",
+      "structure_trend": "M30 price below EMA100 by 0.31. SELL structure intact.",
+      "macd": "MACD(M30) negative",
+      "rsi": "RSI(M30)=35.6",
+      "volatility": "ATR=6.38 (low), London/NY active.",
+      "price_plan": "Entry at 3601.55; SL moves to BE at TP1 (3598.55).",
+      "risk": "Auto-cancels in 10 mins if unfilled. SL moves to BE at TP1."
+    },
+    {
+      "ticket": "#17894",
+      "symbol": "XAUUSD",
+      "order_type": "SELL LIMIT",
+      "status": "Active",
+      "grade": "A",
+      "total_pips": "+0.0",
+      "entry": "3602.45",
+      "tp1": "3599.45",
+      "tp1_hit": false,
+      "tp2": "3597.45",
+      "tp2_hit": false,
+      "tp3": "3593.45",
+      "tp3_hit": false,
+      "sl": "3606.45",
+      "timeframe": "M30",
+      "created_iso": "2026-12-28T20:42:53.637061+01:00",
+      "created_at": "Dec 28, 08:42PM",
+      "entry_matched": false,
+      "timeline": [
+        {
+          "event": "Signal Created",
+          "time": "Dec 28, 08:42PM",
+          "pips": ""
+        }
+      ],
+      "ai_summary": "M30 price below EMA100 by 0.31. SELL structure intact.",
+      "structure_trend": "M30 price below EMA100 by 0.31. SELL structure intact.",
+      "macd": "MACD(M30) negative",
+      "rsi": "RSI(M30)=35.6",
+      "volatility": "ATR=6.38 (low), London/NY active.",
+      "price_plan": "Entry at 3602.45; SL moves to BE at TP1 (3599.45).",
+      "risk": "Auto-cancels in 10 mins if unfilled. SL moves to BE at TP1."
+    },
+    {
+      "ticket": "#17893",
+      "symbol": "XAUUSD",
+      "order_type": "SELL STOP",
+      "status": "Active",
+      "grade": "A",
+      "total_pips": "+0.0",
+      "entry": "3601.95",
+      "tp1": "3598.95",
+      "tp1_hit": false,
+      "tp2": "3596.95",
+      "tp2_hit": false,
+      "tp3": "3592.95",
+      "tp3_hit": false,
+      "sl": "3605.95",
+      "timeframe": "M30",
+      "created_iso": "2026-12-28T20:40:53.637061+01:00",
+      "created_at": "Dec 28, 08:40PM",
+      "entry_matched": false,
+      "timeline": [
+        {
+          "event": "Signal Created",
+          "time": "Dec 28, 08:40PM",
+          "pips": ""
+        }
+      ],
+      "ai_summary": "M30 price below EMA100 by 0.31. SELL structure intact.",
+      "structure_trend": "M30 price below EMA100 by 0.31. SELL structure intact.",
+      "macd": "MACD(M30) negative",
+      "rsi": "RSI(M30)=35.6",
+      "volatility": "ATR=6.38 (low), London/NY active.",
+      "price_plan": "Entry at 3601.95; SL moves to BE at TP1 (3598.95).",
+      "risk": "Auto-cancels in 10 mins if unfilled. SL moves to BE at TP1."
+    },
+    {
+      "ticket": "#17892",
+      "symbol": "XAUUSD",
+      "order_type": "SELL STOP",
+      "status": "Cancelled",
       "grade": "A",
       "total_pips": "+0.0",
       "entry": "3596.25",
@@ -32,6 +134,11 @@
           "event": "Signal Created",
           "time": "Dec 28, 08:00PM",
           "pips": ""
+        },
+        {
+          "event": "Cancelled",
+          "time": "Dec 28, 08:44PM",
+          "pips": ""
         }
       ],
       "ai_summary": "M30 price below EMA100 by 4.16. SELL structure intact.",
@@ -40,15 +147,16 @@
       "rsi": "RSI(M30)=30.0",
       "volatility": "ATR=6.38 (low), London/NY active.",
       "price_plan": "Entry at 3596.25; SL moves to BE at TP1 (3593.25).",
-      "risk": "Auto-cancels in 10 mins if unfilled. SL moves to BE at TP1."
+      "risk": "Auto-cancels in 10 mins if unfilled. SL moves to BE at TP1.",
+      "cancel_reason": "Cancelled before entry"
     },
     {
       "ticket": "#17891",
       "symbol": "XAUUSD",
       "order_type": "SELL LIMIT",
-      "status": "Active",
+      "status": "SL Hit",
       "grade": "A",
-      "total_pips": "+0.0",
+      "total_pips": "-40.0",
       "entry": "3597.15",
       "tp1": "3594.15",
       "tp1_hit": false,
@@ -60,12 +168,22 @@
       "timeframe": "M30",
       "created_iso": "2026-12-28T19:58:51.311380+01:00",
       "created_at": "Dec 28, 07:58PM",
-      "entry_matched": false,
+      "entry_matched": true,
       "timeline": [
         {
           "event": "Signal Created",
           "time": "Dec 28, 07:58PM",
           "pips": ""
+        },
+        {
+          "event": "Entry Matched",
+          "time": "Dec 28, 07:59PM",
+          "pips": ""
+        },
+        {
+          "event": "SL Hit",
+          "time": "Dec 28, 08:44PM",
+          "pips": "-40.0 Pips"
         }
       ],
       "ai_summary": "M30 price below EMA100 by 4.16. SELL structure intact.",
@@ -80,7 +198,7 @@
       "ticket": "#17890",
       "symbol": "XAUUSD",
       "order_type": "SELL STOP",
-      "status": "Active",
+      "status": "Cancelled",
       "grade": "A",
       "total_pips": "+0.0",
       "entry": "3596.65",
@@ -100,6 +218,11 @@
           "event": "Signal Created",
           "time": "Dec 28, 07:56PM",
           "pips": ""
+        },
+        {
+          "event": "Cancelled",
+          "time": "Dec 28, 08:44PM",
+          "pips": ""
         }
       ],
       "ai_summary": "M30 price below EMA100 by 4.16. SELL structure intact.",
@@ -108,7 +231,8 @@
       "rsi": "RSI(M30)=30.0",
       "volatility": "ATR=6.38 (low), London/NY active.",
       "price_plan": "Entry at 3596.65; SL moves to BE at TP1 (3593.65).",
-      "risk": "Auto-cancels in 10 mins if unfilled. SL moves to BE at TP1."
+      "risk": "Auto-cancels in 10 mins if unfilled. SL moves to BE at TP1.",
+      "cancel_reason": "Cancelled before entry"
     },
     {
       "ticket": "#17889",
@@ -251,9 +375,9 @@
       "ticket": "#17886",
       "symbol": "XAUUSD",
       "order_type": "SELL STOP",
-      "status": "Active",
+      "status": "Closed",
       "grade": "A+",
-      "total_pips": "+50.0",
+      "total_pips": "+30.0",
       "entry": "3601.75",
       "tp1": "3598.75",
       "tp1_hit": true,
@@ -286,6 +410,11 @@
           "event": "TP2 Hit",
           "time": "Dec 28, 08:00PM",
           "pips": ""
+        },
+        {
+          "event": "Closed (BE Hit)",
+          "time": "Dec 28, 08:44PM",
+          "pips": "+30.0 Pips"
         }
       ],
       "ai_summary": "M30 price below EMA100 by 1.39. SELL structure intact.",
