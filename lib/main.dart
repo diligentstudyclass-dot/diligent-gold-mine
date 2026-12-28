@@ -1,10 +1,92 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-void main() {
+final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+    FlutterLocalNotificationsPlugin();
+
+Future<void> initNotifications() async {
+  const AndroidInitializationSettings initializationSettingsAndroid =
+      AndroidInitializationSettings('@mipmap/ic_launcher');
+
+  const InitializationSettings initializationSettings = InitializationSettings(
+    android: initializationSettingsAndroid,
+  );
+
+  await flutterLocalNotificationsPlugin.initialize(initializationSettings);
+
+  final androidPlugin =
+      flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+  await androidPlugin?.requestNotificationsPermission();
+}
+
+Future<void> triggerGoldAlert(String title, String body) async {
+  const AndroidNotificationDetails androidPlatformChannelSpecifics =
+      AndroidNotificationDetails(
+    'diligent_gold_alerts',
+    'XAUUSD Gold Signals',
+    channelDescription: 'Real-time Gold trading signal alerts',
+    importance: Importance.max,
+    priority: Priority.high,
+    playSound: true,
+    enableVibration: true,
+  );
+
+  const NotificationDetails platformChannelSpecifics =
+      NotificationDetails(android: androidPlatformChannelSpecifics);
+
+  await flutterLocalNotificationsPlugin.show(
+    DateTime.now().millisecondsSinceEpoch ~/ 1000,
+    title,
+    body,
+    platformChannelSpecifics,
+  );
+}
+
+String formatTo12Hour(String rawTime) {
+  if (rawTime.isEmpty) return '';
+  final upper = rawTime.toUpperCase();
+  if (upper.contains('AM') || upper.contains('PM')) {
+    return rawTime;
+  }
+
+  final iso = DateTime.tryParse(rawTime);
+  if (iso != null) {
+    final local = iso.toLocal();
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+    ];
+    final month = months[local.month - 1];
+    final day = local.day.toString().padLeft(2, '0');
+    int hour = local.hour;
+    final period = hour >= 12 ? 'PM' : 'AM';
+    hour = hour % 12;
+    if (hour == 0) hour = 12;
+    final minute = local.minute.toString().padLeft(2, '0');
+    return '$month $day, ${hour.toString().padLeft(2, '0')}:$minute $period';
+  }
+
+  final regex24 = RegExp(r'(\d{1,2}):(\d{2})(?::\d{2})?');
+  return rawTime.replaceAllMapped(regex24, (match) {
+    int hour = int.parse(match.group(1)!);
+    final minute = match.group(2)!;
+    final period = hour >= 12 ? 'PM' : 'AM';
+    hour = hour % 12;
+    if (hour == 0) hour = 12;
+    return '${hour.toString().padLeft(2, '0')}:$minute $period';
+  });
+}
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await initNotifications();
   runApp(const DiligentGoldMineApp());
 }
 
@@ -42,6 +124,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _selectedIndex = 0;
   bool _isLoading = true;
   String? _errorMessage;
+  Timer? _pollingTimer;
+
   Map<String, dynamic> _performance = {
     'total_signals': 0,
     'win_rate': '0%',
@@ -56,14 +140,56 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   @override
   void initState() {
     super.initState();
-    _fetchSignals();
+    _fetchSignals(isInitial: true);
+    // Poll GitHub every 60 seconds for real-time Gold signal alerts
+    _pollingTimer = Timer.periodic(const Duration(seconds: 60), (_) {
+      _fetchSignals(isInitial: false);
+    });
   }
 
-  Future<void> _fetchSignals() async {
-    setState(() {
-      _isLoading = true;
-      _errorMessage = null;
-    });
+  @override
+  void dispose() {
+    _pollingTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _checkAndNotifyNewSignals(List<dynamic> signals) async {
+    if (signals.isEmpty) return;
+    final prefs = await SharedPreferences.getInstance();
+    final latest = signals.first;
+    final currentSignature =
+        '${latest['ticket']}_${latest['status']}_${latest['tp1_hit']}_${latest['tp2_hit']}_${latest['tp3_hit']}';
+    final savedSignature = prefs.getString('last_notified_signature');
+
+    if (savedSignature != currentSignature) {
+      await prefs.setString('last_notified_signature', currentSignature);
+      final status = (latest['status'] ?? 'Active').toString();
+      final orderType = (latest['order_type'] ?? 'BUY').toString();
+      final entry = latest['entry'] ?? '';
+      final tp1 = latest['tp1'] ?? '';
+      final sl = latest['sl'] ?? '';
+
+      if (status.toLowerCase() == 'active') {
+        await triggerGoldAlert(
+          'NEW XAUUSD SIGNAL (${latest['ticket']})',
+          '$orderType @ $entry | TP1: $tp1 | SL: $sl',
+        );
+      } else {
+        await triggerGoldAlert(
+          'XAUUSD UPDATE (${latest['ticket']}) - $status',
+          '$orderType Result: ${latest['total_pips']} Pips',
+        );
+      }
+    }
+  }
+
+  Future<void> _fetchSignals({bool isInitial = false}) async {
+    if (isInitial) {
+      setState(() {
+        _isLoading = true;
+        _errorMessage = null;
+      });
+    }
 
     try {
       final response = await http.get(
@@ -71,46 +197,55 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       );
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        setState(() {
-          _performance = data['performance_overview'] ?? _performance;
-          _allSignals = data['signals'] ?? [];
-          _isLoading = false;
-        });
-      } else {
+        final fetchedSignals = data['signals'] ?? [];
+        await _checkAndNotifyNewSignals(fetchedSignals);
+        if (mounted) {
+          setState(() {
+            _performance = data['performance_overview'] ?? _performance;
+            _allSignals = fetchedSignals;
+            _isLoading = false;
+            _errorMessage = null;
+          });
+        }
+      } else if (isInitial && mounted) {
         setState(() {
           _errorMessage = 'Failed to load signals (HTTP ${response.statusCode})';
           _isLoading = false;
         });
       }
     } catch (e) {
-      setState(() {
-        _errorMessage = 'Check your internet connection and pull to refresh.';
-        _isLoading = false;
-      });
+      if (isInitial && mounted) {
+        setState(() {
+          _errorMessage = 'Check your internet connection and pull to refresh.';
+          _isLoading = false;
+        });
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final screens = [
-      HomeScreen(
-        performance: _performance,
-        signals: _allSignals,
-        isLoading: _isLoading,
-        errorMessage: _errorMessage,
-        onRefresh: _fetchSignals,
-      ),
-      HistoryScreen(
-        performance: _performance,
-        signals: _allSignals,
-        isLoading: _isLoading,
-        onRefresh: _fetchSignals,
-      ),
-      const AboutFreeAppScreen(),
-    ];
-
     return Scaffold(
-      body: SafeArea(child: screens[_selectedIndex]),
+      body: SafeArea(
+        child: IndexedStack(
+          index: _selectedIndex,
+          children: [
+            HomeScreen(
+              signals: _allSignals,
+              isLoading: _isLoading,
+              errorMessage: _errorMessage,
+              onRefresh: () => _fetchSignals(isInitial: true),
+            ),
+            HistoryScreen(
+              performance: _performance,
+              signals: _allSignals,
+              isLoading: _isLoading,
+              onRefresh: () => _fetchSignals(isInitial: true),
+            ),
+            const AboutFreeAppScreen(),
+          ],
+        ),
+      ),
       bottomNavigationBar: BottomNavigationBar(
         backgroundColor: const Color(0xFF140D21),
         selectedItemColor: const Color(0xFF8B5CF6),
@@ -128,7 +263,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 }
 
 class HomeScreen extends StatefulWidget {
-  final Map<String, dynamic> performance;
   final List<dynamic> signals;
   final bool isLoading;
   final String? errorMessage;
@@ -136,7 +270,6 @@ class HomeScreen extends StatefulWidget {
 
   const HomeScreen({
     super.key,
-    required this.performance,
     required this.signals,
     required this.isLoading,
     required this.errorMessage,
@@ -150,8 +283,62 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   String _selectedGrade = 'All';
 
+  static const List<String> _months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+  ];
+
+  bool _isSignalFromToday(Map<String, dynamic> s) {
+    final now = DateTime.now();
+    final todayMonth = _months[now.month - 1].toLowerCase();
+    final todayDay = now.day;
+
+    final raw = (s['created_at'] ?? '').toString().trim();
+    final regex = RegExp(r'^([A-Za-z]{3})\s+(\d{1,2})');
+    final match = regex.firstMatch(raw);
+    if (match != null) {
+      final m = match.group(1)!.toLowerCase();
+      final d = int.tryParse(match.group(2)!) ?? -1;
+      return m == todayMonth && d == todayDay;
+    }
+    return false;
+  }
+
+  Map<String, String> _calculateTodayPerformance() {
+    final todaySignals = widget.signals
+        .where((s) => _isSignalFromToday(s as Map<String, dynamic>))
+        .toList();
+
+    final closedToday = todaySignals.where((s) {
+      final st = (s['status'] ?? '').toString().toLowerCase();
+      return st == 'completed' || st == 'sl hit' || st == 'exited';
+    }).toList();
+
+    if (closedToday.isEmpty) {
+      return {'win_rate': '0%', 'total_pips': '+0.0'};
+    }
+
+    int wins = 0;
+    double pipsSum = 0.0;
+
+    for (final s in closedToday) {
+      final rawPips = (s['total_pips'] ?? '0').toString().replaceAll('+', '').replaceAll(',', '');
+      final val = double.tryParse(rawPips) ?? 0.0;
+      pipsSum += val;
+      if (val > 0) wins++;
+    }
+
+    final winRate = (wins / closedToday.length) * 100;
+    final sign = pipsSum >= 0 ? '+' : '';
+    return {
+      'win_rate': '${winRate.toStringAsFixed(1)}%',
+      'total_pips': '$sign${pipsSum.toStringAsFixed(1)}',
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
+    final todayPerf = _calculateTodayPerformance();
     final activeSignals = widget.signals.where((s) {
       final isActive = (s['status'] ?? '').toString().toLowerCase() == 'active';
       final matchesGrade = _selectedGrade == 'All' || s['grade'] == _selectedGrade;
@@ -184,11 +371,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       children: [
                         const Text(
                           'DILIGENT GOLD MINE',
-                          style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Colors.white),
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
                         ),
                         const SizedBox(width: 6),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                           decoration: BoxDecoration(
                             color: Colors.green.withOpacity(0.2),
                             borderRadius: BorderRadius.circular(12),
@@ -196,7 +383,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           child: const Text(
                             '100% FREE',
-                            style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.greenAccent),
+                            style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.greenAccent),
                           ),
                         ),
                       ],
@@ -209,6 +396,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               IconButton(
+                tooltip: 'Test Push Alert',
+                onPressed: () {
+                  triggerGoldAlert(
+                    'DILIGENT GOLD MINE Alert Active',
+                    'Real-time XAUUSD push notifications are enabled!',
+                  );
+                },
+                icon: const Icon(Icons.notifications_active_rounded, color: Color(0xFFF59E0B)),
+              ),
+              IconButton(
+                tooltip: 'Refresh',
                 onPressed: widget.onRefresh,
                 icon: const Icon(Icons.refresh_rounded, color: Colors.white70),
               ),
@@ -226,7 +424,7 @@ class _HomeScreenState extends State<HomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Overall Gold Performance',
+                  "Today's Gold Performance",
                   style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white70),
                 ),
                 const SizedBox(height: 12),
@@ -237,7 +435,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         icon: Icons.emoji_events_rounded,
                         iconColor: const Color(0xFFF59E0B),
                         label: 'Win Rate',
-                        value: widget.performance['win_rate'].toString(),
+                        value: todayPerf['win_rate']!,
                         valueColor: const Color(0xFFF59E0B),
                       ),
                     ),
@@ -247,8 +445,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         icon: Icons.trending_up_rounded,
                         iconColor: Colors.greenAccent,
                         label: 'Total Pips',
-                        value: widget.performance['total_pips'].toString(),
-                        valueColor: Colors.greenAccent,
+                        value: todayPerf['total_pips']!,
+                        valueColor: todayPerf['total_pips']!.startsWith('-')
+                            ? Colors.redAccent
+                            : Colors.greenAccent,
                       ),
                     ),
                   ],
@@ -319,7 +519,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   Text('No active gold signals right now', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                   SizedBox(height: 6),
                   Text(
-                    'Pull down to refresh or check History for past XAUUSD setups.',
+                    'Real-time alerts are active. You will be notified automatically when a new XAUUSD setup triggers.',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 12, color: Colors.grey),
                   ),
@@ -391,7 +591,7 @@ class HistoryScreen extends StatefulWidget {
 class _HistoryScreenState extends State<HistoryScreen> {
   String _statusFilter = 'All';
   String _gradeFilter = 'All';
-  String _timeRangeFilter = 'All Time'; // 'All Time', 'Last 7 Days', 'Last 30 Days', 'Custom'
+  String _timeRangeFilter = 'All Time';
   DateTimeRange? _customDateRange;
 
   static const List<String> _months = [
@@ -409,7 +609,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final raw = (signal['created_at'] ?? '').toString().trim();
     if (raw.isEmpty) return null;
 
-    // Matches format like "Dec 24, 09:18AM" or "Dec 27, 07:15PM"
     final regex = RegExp(r'^([A-Za-z]{3})\s+(\d{1,2})');
     final match = regex.firstMatch(raw);
     if (match != null) {
@@ -896,7 +1095,7 @@ class SignalCard extends StatelessWidget {
             Align(
               alignment: Alignment.centerRight,
               child: Text(
-                signal['created_at'] ?? '',
+                formatTo12Hour((signal['created_at'] ?? '').toString()),
                 style: const TextStyle(fontSize: 11, color: Colors.grey),
               ),
             ),
@@ -1066,7 +1265,10 @@ class SignalDetailsScreen extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(item['event'] ?? '', style: const TextStyle(fontWeight: FontWeight.w600)),
-                                  Text(item['time'] ?? '', style: const TextStyle(fontSize: 11, color: Colors.grey)),
+                                  Text(
+                                    formatTo12Hour((item['time'] ?? '').toString()),
+                                    style: const TextStyle(fontSize: 11, color: Colors.grey),
+                                  ),
                                 ],
                               ),
                             ),
