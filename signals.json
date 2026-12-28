@@ -1,6 +1,6 @@
 {
   "app_name": "DILIGENT GOLD MINE",
-  "last_updated": "2026-12-28T23:50:57.352426+01:00",
+  "last_updated": "2026-12-29T00:26:50.709989+01:00",
   "performance_overview": {
     "total_signals": 36,
     "win_rate": "58.3%",
@@ -8,6 +8,74 @@
     "profitable_days": "1/1"
   },
   "signals": [
+    {
+      "ticket": "#17912",
+      "symbol": "XAUUSD",
+      "order_type": "BUY LIMIT",
+      "status": "Active",
+      "grade": "A",
+      "total_pips": "+0.0",
+      "entry": "3609.55",
+      "tp1": "3612.55",
+      "tp1_hit": false,
+      "tp2": "3614.55",
+      "tp2_hit": false,
+      "tp3": "3618.55",
+      "tp3_hit": false,
+      "sl": "3605.55",
+      "timeframe": "M30",
+      "created_iso": "2026-12-29T00:26:50.709989+01:00",
+      "created_at": "Dec 29, 12:26AM",
+      "entry_matched": false,
+      "timeline": [
+        {
+          "event": "Signal Created",
+          "time": "Dec 29, 12:26AM",
+          "pips": ""
+        }
+      ],
+      "ai_summary": "M30 price above EMA100 by 3.19. BUY structure intact.",
+      "structure_trend": "M30 price above EMA100 by 3.19. BUY structure intact.",
+      "macd": "MACD(M30) positive",
+      "rsi": "RSI(M30)=72.1",
+      "volatility": "ATR=6.38 (low), London/NY active.",
+      "price_plan": "Entry at 3609.55; SL moves to BE at TP1 (3612.55).",
+      "risk": "Auto-cancels in 10 mins if unfilled. SL moves to BE at TP1."
+    },
+    {
+      "ticket": "#17911",
+      "symbol": "XAUUSD",
+      "order_type": "BUY STOP",
+      "status": "Active",
+      "grade": "A",
+      "total_pips": "+0.0",
+      "entry": "3610.05",
+      "tp1": "3613.05",
+      "tp1_hit": false,
+      "tp2": "3615.05",
+      "tp2_hit": false,
+      "tp3": "3619.05",
+      "tp3_hit": false,
+      "sl": "3606.05",
+      "timeframe": "M30",
+      "created_iso": "2026-12-29T00:24:50.709989+01:00",
+      "created_at": "Dec 29, 12:24AM",
+      "entry_matched": false,
+      "timeline": [
+        {
+          "event": "Signal Created",
+          "time": "Dec 29, 12:24AM",
+          "pips": ""
+        }
+      ],
+      "ai_summary": "M30 price above EMA100 by 3.19. BUY structure intact.",
+      "structure_trend": "M30 price above EMA100 by 3.19. BUY structure intact.",
+      "macd": "MACD(M30) positive",
+      "rsi": "RSI(M30)=72.1",
+      "volatility": "ATR=6.38 (low), London/NY active.",
+      "price_plan": "Entry at 3610.05; SL moves to BE at TP1 (3613.05).",
+      "risk": "Auto-cancels in 10 mins if unfilled. SL moves to BE at TP1."
+    },
     {
       "ticket": "#17910",
       "symbol": "XAUUSD",
@@ -26,11 +94,16 @@
       "timeframe": "M30",
       "created_iso": "2026-12-28T23:50:57.352426+01:00",
       "created_at": "Dec 28, 11:50PM",
-      "entry_matched": false,
+      "entry_matched": true,
       "timeline": [
         {
           "event": "Signal Created",
           "time": "Dec 28, 11:50PM",
+          "pips": ""
+        },
+        {
+          "event": "Entry Matched",
+          "time": "Dec 28, 11:51PM",
           "pips": ""
         }
       ],
@@ -46,7 +119,7 @@
       "ticket": "#17909",
       "symbol": "XAUUSD",
       "order_type": "SELL STOP",
-      "status": "Active",
+      "status": "Cancelled",
       "grade": "A+",
       "total_pips": "+0.0",
       "entry": "3606.85",
@@ -66,6 +139,11 @@
           "event": "Signal Created",
           "time": "Dec 28, 11:48PM",
           "pips": ""
+        },
+        {
+          "event": "Cancelled",
+          "time": "Dec 29, 12:26AM",
+          "pips": ""
         }
       ],
       "ai_summary": "M30 price below EMA100 by 0.83. SELL structure intact.",
@@ -74,7 +152,8 @@
       "rsi": "RSI(M30)=44.4",
       "volatility": "ATR=6.38 (low), London/NY active.",
       "price_plan": "Entry at 3606.85; SL moves to BE at TP1 (3603.85).",
-      "risk": "Auto-cancels in 10 mins if unfilled. SL moves to BE at TP1."
+      "risk": "Auto-cancels in 10 mins if unfilled. SL moves to BE at TP1.",
+      "cancel_reason": "Cancelled before entry"
     },
     {
       "ticket": "#17908",
