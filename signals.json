@@ -1,32 +1,100 @@
 {
   "app_name": "DILIGENT GOLD MINE",
-  "last_updated": "2026-12-28T05:56:46.976693+00:00",
+  "last_updated": "2026-12-28T07:09:49.678361+01:00",
   "performance_overview": {
-    "total_signals": 4,
-    "win_rate": "50.0%",
-    "total_pips": "+104.9",
+    "total_signals": 5,
+    "win_rate": "60.0%",
+    "total_pips": "+134.9",
     "profitable_days": "1/1"
   },
   "signals": [
     {
-      "ticket": "#17818",
+      "ticket": "#17833",
       "symbol": "XAUUSD",
-      "order_type": "SELL STOP",
+      "order_type": "BUY LIMIT",
       "status": "Active",
       "grade": "A+",
       "total_pips": "+0.0",
+      "entry": "3617.30",
+      "tp1": "3620.30",
+      "tp1_hit": false,
+      "tp2": "3622.30",
+      "tp2_hit": false,
+      "tp3": "3626.30",
+      "tp3_hit": false,
+      "sl": "3613.80",
+      "timeframe": "M5",
+      "created_iso": "2026-12-28T07:09:49.678361+01:00",
+      "created_at": "Dec 28, 07:09AM",
+      "entry_matched": false,
+      "timeline": [
+        {
+          "event": "Signal Created",
+          "time": "Dec 28, 07:09AM",
+          "pips": ""
+        }
+      ],
+      "ai_summary": "M5 price above EMA100 by 9.9. BUY structure intact.",
+      "structure_trend": "M5 price above EMA100 by 9.9. BUY structure intact.",
+      "macd": "MACD(M5) positive",
+      "rsi": "RSI(M5)=47.9",
+      "volatility": "ATR=6.12 (active), London/NY Gold liquidity.",
+      "price_plan": "Entry at 3617.30; SL moves to BE on TP1 (3620.30).",
+      "risk": "Auto-cancels if unfilled in 10 mins. SL moves to BE at TP1."
+    },
+    {
+      "ticket": "#17832",
+      "symbol": "XAUUSD",
+      "order_type": "BUY STOP",
+      "status": "Active",
+      "grade": "A+",
+      "total_pips": "+0.0",
+      "entry": "3619.90",
+      "tp1": "3622.90",
+      "tp1_hit": false,
+      "tp2": "3624.90",
+      "tp2_hit": false,
+      "tp3": "3628.90",
+      "tp3_hit": false,
+      "sl": "3616.40",
+      "timeframe": "M5",
+      "created_iso": "2026-12-28T07:05:49.678361+01:00",
+      "created_at": "Dec 28, 07:05AM",
+      "entry_matched": false,
+      "timeline": [
+        {
+          "event": "Signal Created",
+          "time": "Dec 28, 07:05AM",
+          "pips": ""
+        }
+      ],
+      "ai_summary": "M5 price above EMA100 by 9.9. BUY structure intact.",
+      "structure_trend": "M5 price above EMA100 by 9.9. BUY structure intact.",
+      "macd": "MACD(M5) positive",
+      "rsi": "RSI(M5)=47.9",
+      "volatility": "ATR=6.12 (active), London/NY Gold liquidity.",
+      "price_plan": "Entry at 3619.90; SL moves to BE on TP1 (3622.90).",
+      "risk": "Auto-cancels if unfilled in 10 mins. SL moves to BE at TP1."
+    },
+    {
+      "ticket": "#17818",
+      "symbol": "XAUUSD",
+      "order_type": "SELL STOP",
+      "status": "Closed",
+      "grade": "A+",
+      "total_pips": "+30.0",
       "entry": "3620.00",
       "tp1": "3617.00",
-      "tp1_hit": false,
+      "tp1_hit": true,
       "tp2": "3615.00",
       "tp2_hit": false,
       "tp3": "3611.00",
       "tp3_hit": false,
-      "sl": "3623.50",
+      "sl": "3620.00",
       "timeframe": "M15",
       "created_iso": "2026-12-28T05:56:46.976693+00:00",
       "created_at": "Dec 28, 05:56AM",
-      "entry_matched": false,
+      "entry_matched": true,
       "timeline": [
         {
           "event": "Signal Created",
@@ -37,6 +105,21 @@
           "event": "Pending Entry (30m Valid)",
           "time": "Active",
           "pips": ""
+        },
+        {
+          "event": "Entry Matched",
+          "time": "Dec 28, 07:09AM",
+          "pips": ""
+        },
+        {
+          "event": "TP1 Hit",
+          "time": "Dec 28, 07:09AM",
+          "pips": ""
+        },
+        {
+          "event": "Closed (BE Hit)",
+          "time": "Dec 28, 07:09AM",
+          "pips": "+30.0 Pips"
         }
       ],
       "ai_summary": "M15 price below EMA20 (3621.96). SELL pressure intact.",
@@ -279,5 +362,6 @@
       "price_plan": "Support 3637 (20pts away), target toward 3660.",
       "risk": "Stoch=99 neutral on M1, manage position size."
     }
-  ]
+  ],
+  "timezone": "Africa/Lagos (WAT, UTC+1)"
 }
