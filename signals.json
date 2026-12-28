@@ -1,6 +1,6 @@
 {
   "app_name": "DILIGENT GOLD MINE",
-  "last_updated": "2026-12-28T08:30:19.152180+01:00",
+  "last_updated": "2026-12-28T09:47:36.295629+01:00",
   "performance_overview": {
     "total_signals": 6,
     "win_rate": "50.0%",
@@ -8,6 +8,40 @@
     "profitable_days": "1/1"
   },
   "signals": [
+    {
+      "ticket": "#17836",
+      "symbol": "XAUUSD",
+      "order_type": "SELL STOP",
+      "status": "Active",
+      "grade": "A+",
+      "total_pips": "+0.0",
+      "entry": "3611.10",
+      "tp1": "3608.10",
+      "tp1_hit": false,
+      "tp2": "3606.10",
+      "tp2_hit": false,
+      "tp3": "3602.10",
+      "tp3_hit": false,
+      "sl": "3614.60",
+      "timeframe": "M5",
+      "created_iso": "2026-12-28T09:47:36.295629+01:00",
+      "created_at": "Dec 28, 09:47AM",
+      "entry_matched": false,
+      "timeline": [
+        {
+          "event": "Signal Created",
+          "time": "Dec 28, 09:47AM",
+          "pips": ""
+        }
+      ],
+      "ai_summary": "M5 price below EMA100 by 6.56. SELL structure intact.",
+      "structure_trend": "M5 price below EMA100 by 6.56. SELL structure intact.",
+      "macd": "MACD(M5) negative",
+      "rsi": "RSI(M5)=55.1",
+      "volatility": "ATR=6.12 (active), London/NY Gold liquidity.",
+      "price_plan": "Entry at 3611.10; SL moves to BE on TP1 (3608.10).",
+      "risk": "Auto-cancels if unfilled in 10 mins. SL moves to BE at TP1."
+    },
     {
       "ticket": "#17835",
       "symbol": "XAUUSD",
@@ -26,11 +60,16 @@
       "timeframe": "M5",
       "created_iso": "2026-12-28T08:30:19.152180+01:00",
       "created_at": "Dec 28, 08:30AM",
-      "entry_matched": false,
+      "entry_matched": true,
       "timeline": [
         {
           "event": "Signal Created",
           "time": "Dec 28, 08:30AM",
+          "pips": ""
+        },
+        {
+          "event": "Entry Matched",
+          "time": "Dec 28, 09:47AM",
           "pips": ""
         }
       ],
@@ -46,7 +85,7 @@
       "ticket": "#17834",
       "symbol": "XAUUSD",
       "order_type": "SELL STOP",
-      "status": "Active",
+      "status": "Cancelled",
       "grade": "A",
       "total_pips": "+0.0",
       "entry": "3609.20",
@@ -66,6 +105,11 @@
           "event": "Signal Created",
           "time": "Dec 28, 08:26AM",
           "pips": ""
+        },
+        {
+          "event": "Cancelled",
+          "time": "Dec 28, 09:47AM",
+          "pips": ""
         }
       ],
       "ai_summary": "M5 price below EMA100 by 22.94. SELL structure intact.",
@@ -74,7 +118,8 @@
       "rsi": "RSI(M5)=34.4",
       "volatility": "ATR=6.12 (active), London/NY Gold liquidity.",
       "price_plan": "Entry at 3609.20; SL moves to BE on TP1 (3606.20).",
-      "risk": "Auto-cancels if unfilled in 10 mins. SL moves to BE at TP1."
+      "risk": "Auto-cancels if unfilled in 10 mins. SL moves to BE at TP1.",
+      "cancel_reason": "Cancelled before entry"
     },
     {
       "ticket": "#17833",
