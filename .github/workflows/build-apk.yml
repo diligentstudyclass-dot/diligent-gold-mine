@@ -35,15 +35,63 @@ jobs:
         with:
           channel: 'stable'
 
-      - name: Initialize Android Wrapper, Permissions & Custom Gold Icon
+      - name: Initialize Android Wrapper, Core Library Desugaring & Permissions
         run: |
           flutter create --org com.diligentgold.mine --project-name diligent_gold_mine .
           sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"\/>\n    <uses-permission android:name="android.permission.VIBRATE"\/>\n    <application/' android/app/src/main/AndroidManifest.xml
           sed -i 's/android:label="diligent_gold_mine"/android:label="DILIGENT GOLD MINE"/' android/app/src/main/AndroidManifest.xml
           pip install pillow
           python - << 'EOF'
+          import os, re
           from PIL import Image, ImageDraw
-          import os
+
+          # 1. Enable coreLibraryDesugaring & minSdk 21 for flutter_local_notifications
+          for gradle_file in ["android/app/build.gradle.kts", "android/app/build.gradle"]:
+              if os.path.exists(gradle_file):
+                  with open(gradle_file, "r") as f:
+                      content = f.read()
+                  if gradle_file.endswith(".kts"):
+                      content = re.sub(r"minSdk\s*=\s*flutter\.minSdkVersion", "minSdk = 21", content)
+                      content = content.replace(
+                          "compileOptions {",
+                          "compileOptions {
+        isCoreLibraryDesugaringEnabled = true"
+                      )
+                      if "dependencies {" in content:
+                          content = content.replace(
+                              "dependencies {",
+                              'dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")'
+                          )
+                      else:
+                          content += '
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
+}
+'
+                  else:
+                      content = re.sub(r"minSdkVersion\s+flutter\.minSdkVersion", "minSdkVersion 21", content)
+                      content = content.replace(
+                          "compileOptions {",
+                          "compileOptions {
+        coreLibraryDesugaringEnabled true"
+                      )
+                      if "dependencies {" in content:
+                          content = content.replace(
+                              "dependencies {",
+                              'dependencies {
+    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.0.4"'
+                          )
+                      else:
+                          content += '
+dependencies {
+    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.0.4"
+}
+'
+                  with open(gradle_file, "w") as f:
+                      f.write(content)
+
+          # 2. Generate Custom Gold Diamond App Icon
           sizes = {
               "mipmap-mdpi": 48,
               "mipmap-hdpi": 72,
