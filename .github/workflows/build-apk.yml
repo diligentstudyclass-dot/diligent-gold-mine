@@ -25,16 +25,59 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Setup Python for Custom Icon
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
 
-      - name: Initialize Android Wrapper & Add Internet Permission
+      - name: Initialize Android Wrapper, Permissions & Custom Gold Icon
         run: |
           flutter create --org com.diligentgold.mine --project-name diligent_gold_mine .
-          sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"\/>\n    <uses-permission android:name="android.permission.VIBRATE"\/>\n    <application/' android/app/src/main/AndroidManifest.xml
           sed -i 's/android:label="diligent_gold_mine"/android:label="DILIGENT GOLD MINE"/' android/app/src/main/AndroidManifest.xml
+          pip install pillow
+          python - << 'EOF'
+          from PIL import Image, ImageDraw
+          import os
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192
+          }
+          for folder, size in sizes.items():
+              img = Image.new("RGBA", (size, size), (14, 8, 23, 255))
+              draw = ImageDraw.Draw(img)
+              pad = int(size * 0.1)
+              draw.rounded_rectangle([pad, pad, size - pad, size - pad], radius=int(size * 0.22), fill=(26, 18, 40, 255), outline=(245, 158, 11, 255), width=max(2, size // 28))
+              cx, cy = size // 2, size // 2
+              w, h = int(size * 0.30), int(size * 0.26)
+              diamond = [
+                  (cx - int(w * 0.6), cy - h),
+                  (cx + int(w * 0.6), cy - h),
+                  (cx + w, cy - int(h * 0.25)),
+                  (cx, cy + h),
+                  (cx - w, cy - int(h * 0.25))
+              ]
+              draw.polygon(diamond, fill=(245, 158, 11, 255))
+              inner = [
+                  (cx - int(w * 0.3), cy - int(h * 0.7)),
+                  (cx + int(w * 0.3), cy - int(h * 0.7)),
+                  (cx + int(w * 0.5), cy - int(h * 0.25)),
+                  (cx, cy + int(h * 0.55)),
+                  (cx - int(w * 0.5), cy - int(h * 0.25))
+              ]
+              draw.polygon(inner, fill=(253, 224, 71, 255))
+              out_dir = f"android/app/src/main/res/{folder}"
+              os.makedirs(out_dir, exist_ok=True)
+              img.save(f"{out_dir}/ic_launcher.png")
+          EOF
 
       - name: Build Release APK
         run: |
@@ -44,6 +87,6 @@ jobs:
       - name: Publish Public APK Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.1
-          name: DILIGENT GOLD MINE v1.0.1
+          tag_name: v1.0.2
+          name: DILIGENT GOLD MINE v1.0.2
           files: build/app/outputs/flutter-apk/app-release.apk
