@@ -391,10 +391,87 @@ class HistoryScreen extends StatefulWidget {
 class _HistoryScreenState extends State<HistoryScreen> {
   String _statusFilter = 'All';
   String _gradeFilter = 'All';
+  String _timeRangeFilter = 'All Time'; // 'All Time', 'Last 7 Days', 'Last 30 Days', 'Custom'
+  DateTimeRange? _customDateRange;
+
+  static const List<String> _months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+  ];
+
+  DateTime? _parseSignalDate(Map<String, dynamic> signal) {
+    final iso = signal['timestamp']?.toString();
+    if (iso != null && iso.isNotEmpty) {
+      final parsedIso = DateTime.tryParse(iso);
+      if (parsedIso != null) return parsedIso;
+    }
+
+    final raw = (signal['created_at'] ?? '').toString().trim();
+    if (raw.isEmpty) return null;
+
+    // Matches format like "Dec 24, 09:18AM" or "Dec 27, 07:15PM"
+    final regex = RegExp(r'^([A-Za-z]{3})\s+(\d{1,2})');
+    final match = regex.firstMatch(raw);
+    if (match != null) {
+      final monthStr = match.group(1)!;
+      final day = int.tryParse(match.group(2)!) ?? 1;
+      final monthIndex = _months.indexWhere((m) => m.toLowerCase() == monthStr.toLowerCase());
+      if (monthIndex != -1) {
+        final now = DateTime.now();
+        return DateTime(now.year, monthIndex + 1, day);
+      }
+    }
+    return null;
+  }
+
+  String _formatShortDate(DateTime dt) {
+    return '${dt.day} ${_months[dt.month - 1]} ${dt.year}';
+  }
+
+  Future<void> _pickCalendarRange(StateSetter setModalState) async {
+    final now = DateTime.now();
+    final initialRange = _customDateRange ??
+        DateTimeRange(
+          start: now.subtract(const Duration(days: 7)),
+          end: now,
+        );
+
+    final picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2024, 1, 1),
+      lastDate: DateTime(2030, 12, 31),
+      initialDateRange: initialRange,
+      helpText: 'Select Date Range',
+      saveText: 'Select Date Range',
+      builder: (context, child) {
+        return Theme(
+          data: ThemeData.dark().copyWith(
+            colorScheme: const ColorScheme.dark(
+              primary: Color(0xFF8B5CF6),
+              onPrimary: Colors.white,
+              surface: Color(0xFF1A1228),
+              onSurface: Colors.white,
+            ),
+            dialogBackgroundColor: const Color(0xFF1A1228),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (picked != null) {
+      setModalState(() {
+        _timeRangeFilter = 'Custom';
+        _customDateRange = picked;
+      });
+      setState(() {});
+    }
+  }
 
   void _openFilterSheet() {
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       backgroundColor: const Color(0xFF1A1228),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -403,74 +480,137 @@ class _HistoryScreenState extends State<HistoryScreen> {
         return StatefulBuilder(
           builder: (context, setModalState) {
             return Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text('Filter Gold Signals', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                      TextButton(
-                        onPressed: () {
-                          setState(() {
-                            _statusFilter = 'All';
-                            _gradeFilter = 'All';
-                          });
-                          Navigator.pop(context);
-                        },
-                        child: const Text('Reset', style: TextStyle(color: Color(0xFF8B5CF6))),
+              padding: EdgeInsets.only(
+                left: 20,
+                right: 20,
+                top: 20,
+                bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Filter Gold Signals', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                        TextButton(
+                          onPressed: () {
+                            setState(() {
+                              _statusFilter = 'All';
+                              _gradeFilter = 'All';
+                              _timeRangeFilter = 'All Time';
+                              _customDateRange = null;
+                            });
+                            Navigator.pop(context);
+                          },
+                          child: const Text('Reset', style: TextStyle(color: Color(0xFF8B5CF6))),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    const Text('Confidence Grade', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      children: ['All', 'A+', 'A', 'B', 'C'].map((grade) {
+                        final selected = _gradeFilter == grade;
+                        return ChoiceChip(
+                          label: Text(grade),
+                          selected: selected,
+                          selectedColor: const Color(0xFF8B5CF6),
+                          onSelected: (_) => setModalState(() => _gradeFilter = grade),
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 16),
+                    const Text('Signal Status', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      children: ['All', 'Active', 'Completed', 'SL Hit', 'Exited', 'Cancelled'].map((st) {
+                        final selected = _statusFilter == st;
+                        return ChoiceChip(
+                          label: Text(st),
+                          selected: selected,
+                          selectedColor: const Color(0xFF8B5CF6),
+                          onSelected: (_) => setModalState(() => _statusFilter = st),
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 16),
+                    const Text('Time Range', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: ['Custom', 'Last 7 Days', 'Last 30 Days', 'All Time'].map((range) {
+                        final selected = _timeRangeFilter == range;
+                        return ChoiceChip(
+                          label: Text(range),
+                          selected: selected,
+                          selectedColor: const Color(0xFF8B5CF6),
+                          onSelected: (_) {
+                            if (range == 'Custom') {
+                              _pickCalendarRange(setModalState);
+                            } else {
+                              setModalState(() {
+                                _timeRangeFilter = range;
+                                _customDateRange = null;
+                              });
+                            }
+                          },
+                        );
+                      }).toList(),
+                    ),
+                    if (_timeRangeFilter == 'Custom') ...[
+                      const SizedBox(height: 14),
+                      const Text('Select Date Range', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                      const SizedBox(height: 8),
+                      InkWell(
+                        onTap: () => _pickCalendarRange(setModalState),
+                        borderRadius: BorderRadius.circular(12),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF120B1E),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: const Color(0xFF8B5CF6).withOpacity(0.5)),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                _customDateRange != null
+                                    ? '${_formatShortDate(_customDateRange!.start)}   →   ${_formatShortDate(_customDateRange!.end)}'
+                                    : 'Tap to choose start & end dates',
+                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white),
+                              ),
+                              const Icon(Icons.calendar_month_rounded, color: Color(0xFF8B5CF6), size: 20),
+                            ],
+                          ),
+                        ),
                       ),
                     ],
-                  ),
-                  const SizedBox(height: 12),
-                  const Text('Confidence Grade', style: TextStyle(color: Colors.white70, fontSize: 13)),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    children: ['All', 'A+', 'A', 'B', 'C'].map((grade) {
-                      final selected = _gradeFilter == grade;
-                      return ChoiceChip(
-                        label: Text(grade),
-                        selected: selected,
-                        selectedColor: const Color(0xFF8B5CF6),
-                        onSelected: (_) => setModalState(() => _gradeFilter = grade),
-                      );
-                    }).toList(),
-                  ),
-                  const SizedBox(height: 16),
-                  const Text('Signal Status', style: TextStyle(color: Colors.white70, fontSize: 13)),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    children: ['All', 'Active', 'Completed', 'SL Hit', 'Exited', 'Cancelled'].map((st) {
-                      final selected = _statusFilter == st;
-                      return ChoiceChip(
-                        label: Text(st),
-                        selected: selected,
-                        selectedColor: const Color(0xFF8B5CF6),
-                        onSelected: (_) => setModalState(() => _statusFilter = st),
-                      );
-                    }).toList(),
-                  ),
-                  const SizedBox(height: 20),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF8B5CF6),
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    const SizedBox(height: 22),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF8B5CF6),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        ),
+                        onPressed: () {
+                          setState(() {});
+                          Navigator.pop(context);
+                        },
+                        child: const Text('Apply Filter', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                       ),
-                      onPressed: () {
-                        setState(() {});
-                        Navigator.pop(context);
-                      },
-                      child: const Text('Apply Filter', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             );
           },
@@ -481,11 +621,33 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
     final filteredSignals = widget.signals.where((s) {
       final matchStatus = _statusFilter == 'All' || s['status'] == _statusFilter;
       final matchGrade = _gradeFilter == 'All' || s['grade'] == _gradeFilter;
-      return matchStatus && matchGrade;
+      if (!matchStatus || !matchGrade) return false;
+
+      if (_timeRangeFilter == 'All Time') return true;
+
+      final sigDate = _parseSignalDate(s);
+      if (sigDate == null) return true;
+      final sigDay = DateTime(sigDate.year, sigDate.month, sigDate.day);
+
+      if (_timeRangeFilter == 'Last 7 Days') {
+        return !sigDay.isBefore(today.subtract(const Duration(days: 7)));
+      } else if (_timeRangeFilter == 'Last 30 Days') {
+        return !sigDay.isBefore(today.subtract(const Duration(days: 30)));
+      } else if (_timeRangeFilter == 'Custom' && _customDateRange != null) {
+        final start = DateTime(_customDateRange!.start.year, _customDateRange!.start.month, _customDateRange!.start.day);
+        final end = DateTime(_customDateRange!.end.year, _customDateRange!.end.month, _customDateRange!.end.day);
+        return !sigDay.isBefore(start) && !sigDay.isAfter(end);
+      }
+      return true;
     }).toList();
+
+    final hasActiveFilters = _statusFilter != 'All' || _gradeFilter != 'All' || _timeRangeFilter != 'All Time';
 
     return RefreshIndicator(
       onRefresh: widget.onRefresh,
@@ -496,12 +658,59 @@ class _HistoryScreenState extends State<HistoryScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text('History', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-              IconButton(
-                onPressed: _openFilterSheet,
-                icon: const Icon(Icons.filter_alt_rounded, color: Color(0xFF8B5CF6)),
+              Row(
+                children: [
+                  IconButton(
+                    tooltip: 'Select Calendar Range',
+                    onPressed: _openFilterSheet,
+                    icon: const Icon(Icons.calendar_month_rounded, color: Color(0xFFF59E0B)),
+                  ),
+                  IconButton(
+                    tooltip: 'Filter Signals',
+                    onPressed: _openFilterSheet,
+                    icon: const Icon(Icons.filter_alt_rounded, color: Color(0xFF8B5CF6)),
+                  ),
+                ],
               ),
             ],
           ),
+          if (hasActiveFilters) ...[
+            const SizedBox(height: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: const Color(0xFF8B5CF6).withOpacity(0.15),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFF8B5CF6).withOpacity(0.4)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.date_range_rounded, size: 16, color: Color(0xFF8B5CF6)),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      _timeRangeFilter == 'Custom' && _customDateRange != null
+                          ? '${_formatShortDate(_customDateRange!.start)} - ${_formatShortDate(_customDateRange!.end)}'
+                          : 'Filter: $_timeRangeFilter • Grade: $_gradeFilter • $_statusFilter',
+                      style: const TextStyle(fontSize: 12, color: Colors.white),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _statusFilter = 'All';
+                        _gradeFilter = 'All';
+                        _timeRangeFilter = 'All Time';
+                        _customDateRange = null;
+                      });
+                    },
+                    child: const Text('Clear', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFFF59E0B))),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.all(16),
@@ -571,7 +780,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           if (filteredSignals.isEmpty)
             const Padding(
               padding: EdgeInsets.all(32),
-              child: Center(child: Text('No signals match the selected filter.', style: TextStyle(color: Colors.grey))),
+              child: Center(child: Text('No signals match the selected date or filter.', style: TextStyle(color: Colors.grey))),
             )
           else
             ...filteredSignals.map((signal) => SignalCard(signal: signal)),
