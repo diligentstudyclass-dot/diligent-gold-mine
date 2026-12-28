@@ -682,7 +682,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Strictly exclude Active signals from History
     final historyPool = widget.signals.where((s) {
       final st = s['status']?.toString() ?? '';
       return st == 'Closed' || st == 'Cancelled' || st == 'SL Hit' || st == 'Completed';
@@ -1047,125 +1046,615 @@ class SignalDetailScreen extends StatelessWidget {
   void _copy(BuildContext context, String label, String val) {
     Clipboard.setData(ClipboardData(text: val));
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$label ($val) copied!'), duration: const Duration(seconds: 1)),
+      SnackBar(
+        content: Text('$label ($val) copied!'),
+        duration: const Duration(seconds: 1),
+        backgroundColor: const Color(0xFF2B1E42),
+      ),
     );
   }
 
-  Future<void> _openMt4() async {
-    final uri = Uri.parse('metatrader4://');
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri);
+  Future<void> _openTerminal(
+      BuildContext context, String scheme, String storePackage, String label) async {
+    final appUri = Uri.parse(scheme);
+    if (await canLaunchUrl(appUri)) {
+      await launchUrl(appUri, mode: LaunchMode.externalApplication);
+      return;
     }
+    final storeUri =
+        Uri.parse('https://play.google.com/store/apps/details?id=$storePackage');
+    if (await canLaunchUrl(storeUri)) {
+      await launchUrl(storeUri, mode: LaunchMode.externalApplication);
+    } else if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('$label app is not installed on this device.')),
+      );
+    }
+  }
+
+  Color _statusColor(String status) {
+    switch (status) {
+      case 'Completed':
+        return Colors.greenAccent;
+      case 'Closed':
+        return Colors.amberAccent;
+      case 'SL Hit':
+        return Colors.redAccent;
+      case 'Cancelled':
+        return Colors.grey;
+      default:
+        return const Color(0xFF00E5FF);
+    }
+  }
+
+  Widget _buildGridCell({
+    required BuildContext context,
+    required String label,
+    required String value,
+    Color valueColor = Colors.white,
+    bool showCheck = false,
+    bool showCopy = true,
+  }) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: showCopy ? () => _copy(context, label, value) : null,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: const TextStyle(color: Colors.white54, fontSize: 12),
+            ),
+            const SizedBox(height: 6),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    value,
+                    style: TextStyle(
+                      color: valueColor,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15.5,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (showCheck) ...[
+                  const SizedBox(width: 4),
+                  const Icon(
+                    Icons.check_circle_outline,
+                    color: Colors.greenAccent,
+                    size: 16,
+                  ),
+                ],
+                if (showCopy) ...[
+                  const SizedBox(width: 4),
+                  const Icon(
+                    Icons.copy_rounded,
+                    color: Colors.white70,
+                    size: 15,
+                  ),
+                ],
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final List<dynamic> timeline = signal['timeline'] ?? [];
-    final status = signal['status']?.toString() ?? '';
+    final status = signal['status']?.toString() ?? 'Active';
+    final displayStatus = status == 'Closed' ? 'Closed (BE)' : status;
+    final statusColor = _statusColor(status);
+    final isBuy = (signal['order_type']?.toString() ?? '').contains('BUY');
+    final totalPips = signal['total_pips']?.toString() ?? '+0.0';
+    final isNegativePips = totalPips.startsWith('-');
+    final entryMatched =
+        signal['entry_matched'] == true || status == 'Completed' || status == 'Closed' || status == 'SL Hit';
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF120B1E),
-        title: Text('XAUUSD ${signal['ticket']}'),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: const Color(0xFF1D142E),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Column(
-              children: [
-                _CopyRow(label: 'Entry Price', value: '${signal['entry']}', onCopy: () => _copy(context, 'Entry', '${signal['entry']}')),
-                _CopyRow(label: 'Take Profit 1', value: '${signal['tp1']}', onCopy: () => _copy(context, 'TP1', '${signal['tp1']}')),
-                _CopyRow(label: 'Take Profit 2', value: '${signal['tp2']}', onCopy: () => _copy(context, 'TP2', '${signal['tp2']}')),
-                _CopyRow(label: 'Take Profit 3', value: '${signal['tp3']}', onCopy: () => _copy(context, 'TP3', '${signal['tp3']}')),
-                _CopyRow(
-                  label: signal['tp1_hit'] == true ? 'Stop Loss (Break Even)' : 'Stop Loss',
-                  value: '${signal['sl']}',
-                  onCopy: () => _copy(context, 'Stop Loss', '${signal['sl']}'),
-                ),
-                const Divider(color: Colors.white12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text('Status', style: TextStyle(color: Colors.white60)),
-                    Text(
-                      status == 'Closed' ? 'Closed (BE)' : status,
-                      style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFFFFC107)),
+      backgroundColor: const Color(0xFF100A1C),
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Custom Top Navigation Bar matching reference
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  InkWell(
+                    onTap: () => Navigator.pop(context),
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1D152E),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.white10),
+                      ),
+                      child: const Icon(Icons.chevron_left, color: Colors.white, size: 26),
                     ),
-                  ],
-                ),
-              ],
+                  ),
+                  const Text(
+                    'Signal Details',
+                    style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
+                  ),
+                  InkWell(
+                    onTap: () {
+                      final shareText =
+                          'DILIGENT GOLD MINE • XAUUSD ${signal['order_type']}\n'
+                          'Entry: ${signal['entry']} | SL: ${signal['sl']}\n'
+                          'TP1: ${signal['tp1']} | TP2: ${signal['tp2']} | TP3: ${signal['tp3']}\n'
+                          'Status: $displayStatus ($totalPips Pips)';
+                      _copy(context, 'Signal Summary', shareText);
+                    },
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1D152E),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.white10),
+                      ),
+                      child: const Icon(Icons.ios_share_rounded, color: Colors.white, size: 20),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
-          const Text('Trade Timeline', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-          const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: const Color(0xFF1D142E),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Column(
-              children: timeline.map((item) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                children: [
+                  // 1. Header Card: Gold Icon + XAUUSD + Order Badge + Timestamp + Outlined Status Pill
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF181126),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: Colors.white10),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFC107).withOpacity(0.15),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Icon(Icons.grid_view_rounded, color: Color(0xFFFFC107), size: 26),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  const Text(
+                                    'XAUUSD',
+                                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: (isBuy ? Colors.green : Colors.red).withOpacity(0.18),
+                                      borderRadius: BorderRadius.circular(6),
+                                      border: Border.all(
+                                        color: (isBuy ? Colors.greenAccent : Colors.redAccent).withOpacity(0.4),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      signal['order_type'] ?? 'BUY STOP',
+                                      style: TextStyle(
+                                        color: isBuy ? Colors.greenAccent : Colors.redAccent,
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 5),
+                              Text(
+                                formatTo12Hour(signal['created_at']?.toString() ?? ''),
+                                style: const TextStyle(color: Colors.white54, fontSize: 12.5),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: statusColor.withOpacity(0.10),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: statusColor.withOpacity(0.55)),
+                          ),
+                          child: Text(
+                            displayStatus,
+                            style: TextStyle(
+                              color: statusColor,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12.5,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // 2. Total Pips Banner Card
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF181126),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: Colors.white10),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Total Pips',
+                          style: TextStyle(color: Colors.white70, fontSize: 15, fontWeight: FontWeight.w500),
+                        ),
+                        Text(
+                          totalPips,
+                          style: TextStyle(
+                            color: isNegativePips ? Colors.redAccent : Colors.greenAccent,
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // 3. 3x2 Trade Levels Grid Card (Entry, TP1, TP2 / TP3, SL, Status)
+                  Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF181126),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: Colors.white10),
+                    ),
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            _buildGridCell(
+                              context: context,
+                              label: 'Entry',
+                              value: '${signal['entry']}',
+                              valueColor: Colors.white,
+                              showCheck: entryMatched,
+                            ),
+                            const SizedBox(width: 8),
+                            _buildGridCell(
+                              context: context,
+                              label: 'TP1',
+                              value: '${signal['tp1']}',
+                              valueColor: Colors.greenAccent,
+                              showCheck: signal['tp1_hit'] == true,
+                            ),
+                            const SizedBox(width: 8),
+                            _buildGridCell(
+                              context: context,
+                              label: 'TP2',
+                              value: '${signal['tp2']}',
+                              valueColor: Colors.greenAccent,
+                              showCheck: signal['tp2_hit'] == true,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 20),
+                        Row(
+                          children: [
+                            _buildGridCell(
+                              context: context,
+                              label: 'TP3',
+                              value: '${signal['tp3']}',
+                              valueColor: Colors.greenAccent,
+                              showCheck: signal['tp3_hit'] == true,
+                            ),
+                            const SizedBox(width: 8),
+                            _buildGridCell(
+                              context: context,
+                              label: signal['tp1_hit'] == true ? 'SL (BE)' : 'SL',
+                              value: '${signal['sl']}',
+                              valueColor: signal['tp1_hit'] == true ? Colors.amberAccent : Colors.redAccent,
+                              showCheck: false,
+                            ),
+                            const SizedBox(width: 8),
+                            _buildGridCell(
+                              context: context,
+                              label: 'Status',
+                              value: displayStatus,
+                              valueColor: Colors.white,
+                              showCheck: false,
+                              showCopy: false,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // 4. Vertical Connected Trade Timeline Card
+                  Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF181126),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: Colors.white10),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Trade Timeline',
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 16),
+                        ...List.generate(timeline.length, (index) {
+                          final item = timeline[index];
+                          final isLast = index == timeline.length - 1;
+                          final eventName = item['event']?.toString() ?? '';
+                          final eventTime = formatTo12Hour(item['time']?.toString() ?? '');
+                          final eventPips = item['pips']?.toString() ?? '';
+                          final isLossEvent = eventName.contains('SL Hit') || eventName.contains('Cancelled');
+                          final nodeColor = isLossEvent ? Colors.redAccent : Colors.greenAccent;
+
+                          return IntrinsicHeight(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                SizedBox(
+                                  width: 28,
+                                  child: Column(
+                                    children: [
+                                      Container(
+                                        width: 24,
+                                        height: 24,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: nodeColor.withOpacity(0.15),
+                                          border: Border.all(color: nodeColor, width: 1.6),
+                                        ),
+                                        child: Icon(
+                                          isLossEvent ? Icons.close : Icons.check,
+                                          color: nodeColor,
+                                          size: 14,
+                                        ),
+                                      ),
+                                      if (!isLast)
+                                        Expanded(
+                                          child: Container(
+                                            width: 2,
+                                            color: Colors.greenAccent.withOpacity(0.55),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Padding(
+                                    padding: EdgeInsets.only(bottom: isLast ? 4 : 18),
+                                    child: Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                eventName,
+                                                style: const TextStyle(
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 14.5,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 3),
+                                              Text(
+                                                eventTime,
+                                                style: const TextStyle(
+                                                  color: Colors.white54,
+                                                  fontSize: 12.5,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        if (eventPips.isNotEmpty)
+                                          Text(
+                                            eventPips,
+                                            style: TextStyle(
+                                              color: eventPips.startsWith('-')
+                                                  ? Colors.redAccent
+                                                  : Colors.greenAccent,
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // 5. AI Summary Glow Card
+                  Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF1F1633), Color(0xFF2B1742)],
+                      ),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: const Color(0xFF9C27B0).withOpacity(0.35)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Row(
+                                    children: [
+                                      Icon(Icons.auto_awesome, color: Color(0xFFCE93D8), size: 18),
+                                      SizedBox(width: 6),
+                                      Text(
+                                        'AI Summary',
+                                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    signal['ai_summary']?.toString() ??
+                                        signal['structure_trend']?.toString() ??
+                                        '',
+                                    style: const TextStyle(
+                                      color: Colors.white70,
+                                      fontSize: 13.5,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Container(
+                              width: 64,
+                              height: 64,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                gradient: const SweepGradient(
+                                  colors: [
+                                    Color(0xFF00E5FF),
+                                    Color(0xFF9C27B0),
+                                    Color(0xFFFFC107),
+                                    Color(0xFF00E5FF),
+                                  ],
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: const Color(0xFF9C27B0).withOpacity(0.45),
+                                    blurRadius: 14,
+                                  ),
+                                ],
+                              ),
+                              padding: const EdgeInsets.all(4),
+                              child: Container(
+                                decoration: const BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Color(0xFF160E26),
+                                ),
+                                child: const Center(
+                                  child: Text(
+                                    'AI',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 18,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const Divider(color: Colors.white12, height: 24),
+                        Text(
+                          'Indicators: ${signal['macd'] ?? ''} • ${signal['rsi'] ?? ''}',
+                          style: const TextStyle(color: Colors.white70, fontSize: 12.5),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Volatility: ${signal['volatility'] ?? ''}',
+                          style: const TextStyle(color: Colors.white60, fontSize: 12.5),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Plan: ${signal['price_plan'] ?? ''}',
+                          style: const TextStyle(color: Color(0xFFFFC107), fontSize: 12.5),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+
+                  // 6. Side-by-side Open MT4 & Open MT5 Buttons
+                  Row(
                     children: [
                       Expanded(
-                        child: Text(item['event']?.toString() ?? '', style: const TextStyle(fontWeight: FontWeight.w600)),
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFFFFC107),
+                            foregroundColor: Colors.black,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                          ),
+                          onPressed: () => _openTerminal(
+                            context,
+                            'metatrader4://',
+                            'net.metaquotes.metatrader4',
+                            'MetaTrader 4',
+                          ),
+                          icon: const Icon(Icons.open_in_new, size: 18),
+                          label: const Text('Open MT4', style: TextStyle(fontWeight: FontWeight.bold)),
+                        ),
                       ),
-                      Text(
-                        formatTo12Hour(item['time']?.toString() ?? ''),
-                        style: const TextStyle(color: Colors.white54, fontSize: 12),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF9C27B0),
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                          ),
+                          onPressed: () => _openTerminal(
+                            context,
+                            'metatrader5://',
+                            'net.metaquotes.metatrader5',
+                            'MetaTrader 5',
+                          ),
+                          icon: const Icon(Icons.open_in_new, size: 18),
+                          label: const Text('Open MT5', style: TextStyle(fontWeight: FontWeight.bold)),
+                        ),
                       ),
                     ],
                   ),
-                );
-              }).toList(),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
-          const Text('AI Technical Analysis', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-          const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: const Color(0xFF1D142E),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Structure: ${signal['structure_trend'] ?? ''}', style: const TextStyle(fontSize: 13)),
-                const SizedBox(height: 6),
-                Text('Indicators: ${signal['macd'] ?? ''} • ${signal['rsi'] ?? ''}', style: const TextStyle(fontSize: 13, color: Colors.white70)),
-                const SizedBox(height: 6),
-                Text('Volatility: ${signal['volatility'] ?? ''}', style: const TextStyle(fontSize: 13, color: Colors.white70)),
-                const SizedBox(height: 6),
-                Text('Management Rule: ${signal['risk'] ?? ''}', style: const TextStyle(fontSize: 13, color: Color(0xFFFFC107))),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
-          ElevatedButton.icon(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFFFC107),
-              foregroundColor: Colors.black,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-            onPressed: _openMt4,
-            icon: const Icon(Icons.open_in_new),
-            label: const Text('Open MT4 Terminal', style: TextStyle(fontWeight: FontWeight.bold)),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
