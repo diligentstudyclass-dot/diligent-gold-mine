@@ -1,6 +1,6 @@
 {
   "app_name": "DILIGENT GOLD MINE",
-  "last_updated": "2026-12-28T16:18:29.358828+01:00",
+  "last_updated": "2026-12-28T17:06:37.002670+01:00",
   "performance_overview": {
     "total_signals": 21,
     "win_rate": "61.9%",
@@ -8,6 +8,108 @@
     "profitable_days": "1/1"
   },
   "signals": [
+    {
+      "ticket": "#17880",
+      "symbol": "XAUUSD",
+      "order_type": "BUY STOP",
+      "status": "Active",
+      "grade": "A+",
+      "total_pips": "+0.0",
+      "entry": "3606.35",
+      "tp1": "3609.35",
+      "tp1_hit": false,
+      "tp2": "3611.35",
+      "tp2_hit": false,
+      "tp3": "3615.35",
+      "tp3_hit": false,
+      "sl": "3602.35",
+      "timeframe": "M30",
+      "created_iso": "2026-12-28T17:06:37.002670+01:00",
+      "created_at": "Dec 28, 05:06PM",
+      "entry_matched": false,
+      "timeline": [
+        {
+          "event": "Signal Created",
+          "time": "Dec 28, 05:06PM",
+          "pips": ""
+        }
+      ],
+      "ai_summary": "M30 price above EMA100 by 0.89. BUY structure intact.",
+      "structure_trend": "M30 price above EMA100 by 0.89. BUY structure intact.",
+      "macd": "MACD(M30) positive",
+      "rsi": "RSI(M30)=42.0",
+      "volatility": "ATR=6.38 (low), London/NY active.",
+      "price_plan": "Entry at 3606.35; SL moves to BE at TP1 (3609.35).",
+      "risk": "Auto-cancels in 10 mins if unfilled. SL moves to BE at TP1."
+    },
+    {
+      "ticket": "#17879",
+      "symbol": "XAUUSD",
+      "order_type": "BUY LIMIT",
+      "status": "Active",
+      "grade": "A+",
+      "total_pips": "+0.0",
+      "entry": "3605.45",
+      "tp1": "3608.45",
+      "tp1_hit": false,
+      "tp2": "3610.45",
+      "tp2_hit": false,
+      "tp3": "3614.45",
+      "tp3_hit": false,
+      "sl": "3601.45",
+      "timeframe": "M30",
+      "created_iso": "2026-12-28T17:04:37.002670+01:00",
+      "created_at": "Dec 28, 05:04PM",
+      "entry_matched": false,
+      "timeline": [
+        {
+          "event": "Signal Created",
+          "time": "Dec 28, 05:04PM",
+          "pips": ""
+        }
+      ],
+      "ai_summary": "M30 price above EMA100 by 0.89. BUY structure intact.",
+      "structure_trend": "M30 price above EMA100 by 0.89. BUY structure intact.",
+      "macd": "MACD(M30) positive",
+      "rsi": "RSI(M30)=42.0",
+      "volatility": "ATR=6.38 (low), London/NY active.",
+      "price_plan": "Entry at 3605.45; SL moves to BE at TP1 (3608.45).",
+      "risk": "Auto-cancels in 10 mins if unfilled. SL moves to BE at TP1."
+    },
+    {
+      "ticket": "#17878",
+      "symbol": "XAUUSD",
+      "order_type": "BUY STOP",
+      "status": "Active",
+      "grade": "A+",
+      "total_pips": "+0.0",
+      "entry": "3605.95",
+      "tp1": "3608.95",
+      "tp1_hit": false,
+      "tp2": "3610.95",
+      "tp2_hit": false,
+      "tp3": "3614.95",
+      "tp3_hit": false,
+      "sl": "3601.95",
+      "timeframe": "M30",
+      "created_iso": "2026-12-28T17:02:37.002670+01:00",
+      "created_at": "Dec 28, 05:02PM",
+      "entry_matched": false,
+      "timeline": [
+        {
+          "event": "Signal Created",
+          "time": "Dec 28, 05:02PM",
+          "pips": ""
+        }
+      ],
+      "ai_summary": "M30 price above EMA100 by 0.89. BUY structure intact.",
+      "structure_trend": "M30 price above EMA100 by 0.89. BUY structure intact.",
+      "macd": "MACD(M30) positive",
+      "rsi": "RSI(M30)=42.0",
+      "volatility": "ATR=6.38 (low), London/NY active.",
+      "price_plan": "Entry at 3605.95; SL moves to BE at TP1 (3608.95).",
+      "risk": "Auto-cancels in 10 mins if unfilled. SL moves to BE at TP1."
+    },
     {
       "ticket": "#17877",
       "symbol": "XAUUSD",
@@ -26,11 +128,16 @@
       "timeframe": "M30",
       "created_iso": "2026-12-28T16:18:29.358828+01:00",
       "created_at": "Dec 28, 04:18PM",
-      "entry_matched": false,
+      "entry_matched": true,
       "timeline": [
         {
           "event": "Signal Created",
           "time": "Dec 28, 04:18PM",
+          "pips": ""
+        },
+        {
+          "event": "Entry Matched",
+          "time": "Dec 28, 04:19PM",
           "pips": ""
         }
       ],
@@ -60,11 +167,16 @@
       "timeframe": "M30",
       "created_iso": "2026-12-28T16:16:29.358828+01:00",
       "created_at": "Dec 28, 04:16PM",
-      "entry_matched": false,
+      "entry_matched": true,
       "timeline": [
         {
           "event": "Signal Created",
           "time": "Dec 28, 04:16PM",
+          "pips": ""
+        },
+        {
+          "event": "Entry Matched",
+          "time": "Dec 28, 04:17PM",
           "pips": ""
         }
       ],
@@ -94,11 +206,16 @@
       "timeframe": "M30",
       "created_iso": "2026-12-28T16:14:29.358828+01:00",
       "created_at": "Dec 28, 04:14PM",
-      "entry_matched": false,
+      "entry_matched": true,
       "timeline": [
         {
           "event": "Signal Created",
           "time": "Dec 28, 04:14PM",
+          "pips": ""
+        },
+        {
+          "event": "Entry Matched",
+          "time": "Dec 28, 04:15PM",
           "pips": ""
         }
       ],
