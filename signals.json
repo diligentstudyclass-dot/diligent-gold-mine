@@ -1,6 +1,6 @@
 {
   "app_name": "DILIGENT GOLD MINE",
-  "last_updated": "2026-12-28T17:55:00.435560+01:00",
+  "last_updated": "2026-12-28T18:34:40.633313+01:00",
   "performance_overview": {
     "total_signals": 25,
     "win_rate": "52.0%",
@@ -9,10 +9,112 @@
   },
   "signals": [
     {
-      "ticket": "#17883",
+      "ticket": "#17886",
       "symbol": "XAUUSD",
       "order_type": "SELL STOP",
       "status": "Active",
+      "grade": "A+",
+      "total_pips": "+0.0",
+      "entry": "3601.75",
+      "tp1": "3598.75",
+      "tp1_hit": false,
+      "tp2": "3596.75",
+      "tp2_hit": false,
+      "tp3": "3592.75",
+      "tp3_hit": false,
+      "sl": "3605.75",
+      "timeframe": "M30",
+      "created_iso": "2026-12-28T18:34:40.633313+01:00",
+      "created_at": "Dec 28, 06:34PM",
+      "entry_matched": false,
+      "timeline": [
+        {
+          "event": "Signal Created",
+          "time": "Dec 28, 06:34PM",
+          "pips": ""
+        }
+      ],
+      "ai_summary": "M30 price below EMA100 by 1.39. SELL structure intact.",
+      "structure_trend": "M30 price below EMA100 by 1.39. SELL structure intact.",
+      "macd": "MACD(M30) negative",
+      "rsi": "RSI(M30)=38.1",
+      "volatility": "ATR=6.38 (low), London/NY active.",
+      "price_plan": "Entry at 3601.75; SL moves to BE at TP1 (3598.75).",
+      "risk": "Auto-cancels in 10 mins if unfilled. SL moves to BE at TP1."
+    },
+    {
+      "ticket": "#17885",
+      "symbol": "XAUUSD",
+      "order_type": "SELL LIMIT",
+      "status": "Active",
+      "grade": "A+",
+      "total_pips": "+0.0",
+      "entry": "3602.65",
+      "tp1": "3599.65",
+      "tp1_hit": false,
+      "tp2": "3597.65",
+      "tp2_hit": false,
+      "tp3": "3593.65",
+      "tp3_hit": false,
+      "sl": "3606.65",
+      "timeframe": "M30",
+      "created_iso": "2026-12-28T18:32:40.633313+01:00",
+      "created_at": "Dec 28, 06:32PM",
+      "entry_matched": false,
+      "timeline": [
+        {
+          "event": "Signal Created",
+          "time": "Dec 28, 06:32PM",
+          "pips": ""
+        }
+      ],
+      "ai_summary": "M30 price below EMA100 by 1.39. SELL structure intact.",
+      "structure_trend": "M30 price below EMA100 by 1.39. SELL structure intact.",
+      "macd": "MACD(M30) negative",
+      "rsi": "RSI(M30)=38.1",
+      "volatility": "ATR=6.38 (low), London/NY active.",
+      "price_plan": "Entry at 3602.65; SL moves to BE at TP1 (3599.65).",
+      "risk": "Auto-cancels in 10 mins if unfilled. SL moves to BE at TP1."
+    },
+    {
+      "ticket": "#17884",
+      "symbol": "XAUUSD",
+      "order_type": "SELL STOP",
+      "status": "Active",
+      "grade": "A+",
+      "total_pips": "+0.0",
+      "entry": "3602.15",
+      "tp1": "3599.15",
+      "tp1_hit": false,
+      "tp2": "3597.15",
+      "tp2_hit": false,
+      "tp3": "3593.15",
+      "tp3_hit": false,
+      "sl": "3606.15",
+      "timeframe": "M30",
+      "created_iso": "2026-12-28T18:30:40.633313+01:00",
+      "created_at": "Dec 28, 06:30PM",
+      "entry_matched": false,
+      "timeline": [
+        {
+          "event": "Signal Created",
+          "time": "Dec 28, 06:30PM",
+          "pips": ""
+        }
+      ],
+      "ai_summary": "M30 price below EMA100 by 1.39. SELL structure intact.",
+      "structure_trend": "M30 price below EMA100 by 1.39. SELL structure intact.",
+      "macd": "MACD(M30) negative",
+      "rsi": "RSI(M30)=38.1",
+      "volatility": "ATR=6.38 (low), London/NY active.",
+      "price_plan": "Entry at 3602.15; SL moves to BE at TP1 (3599.15).",
+      "risk": "Auto-cancels in 10 mins if unfilled. SL moves to BE at TP1."
+    },
+    {
+      "ticket": "#17883",
+      "symbol": "XAUUSD",
+      "order_type": "SELL STOP",
+      "status": "Cancelled",
       "grade": "A+",
       "total_pips": "+0.0",
       "entry": "3599.25",
@@ -32,6 +134,11 @@
           "event": "Signal Created",
           "time": "Dec 28, 05:55PM",
           "pips": ""
+        },
+        {
+          "event": "Cancelled",
+          "time": "Dec 28, 06:34PM",
+          "pips": ""
         }
       ],
       "ai_summary": "M30 price below EMA100 by 3.92. SELL structure intact.",
@@ -40,7 +147,8 @@
       "rsi": "RSI(M30)=43.5",
       "volatility": "ATR=6.38 (low), London/NY active.",
       "price_plan": "Entry at 3599.25; SL moves to BE at TP1 (3596.25).",
-      "risk": "Auto-cancels in 10 mins if unfilled. SL moves to BE at TP1."
+      "risk": "Auto-cancels in 10 mins if unfilled. SL moves to BE at TP1.",
+      "cancel_reason": "Cancelled before entry"
     },
     {
       "ticket": "#17882",
@@ -60,11 +168,16 @@
       "timeframe": "M30",
       "created_iso": "2026-12-28T17:53:00.435560+01:00",
       "created_at": "Dec 28, 05:53PM",
-      "entry_matched": false,
+      "entry_matched": true,
       "timeline": [
         {
           "event": "Signal Created",
           "time": "Dec 28, 05:53PM",
+          "pips": ""
+        },
+        {
+          "event": "Entry Matched",
+          "time": "Dec 28, 05:54PM",
           "pips": ""
         }
       ],
@@ -80,7 +193,7 @@
       "ticket": "#17881",
       "symbol": "XAUUSD",
       "order_type": "SELL STOP",
-      "status": "Active",
+      "status": "Cancelled",
       "grade": "A+",
       "total_pips": "+0.0",
       "entry": "3599.65",
@@ -100,6 +213,11 @@
           "event": "Signal Created",
           "time": "Dec 28, 05:51PM",
           "pips": ""
+        },
+        {
+          "event": "Cancelled",
+          "time": "Dec 28, 06:34PM",
+          "pips": ""
         }
       ],
       "ai_summary": "M30 price below EMA100 by 3.92. SELL structure intact.",
@@ -108,7 +226,8 @@
       "rsi": "RSI(M30)=43.5",
       "volatility": "ATR=6.38 (low), London/NY active.",
       "price_plan": "Entry at 3599.65; SL moves to BE at TP1 (3596.65).",
-      "risk": "Auto-cancels in 10 mins if unfilled. SL moves to BE at TP1."
+      "risk": "Auto-cancels in 10 mins if unfilled. SL moves to BE at TP1.",
+      "cancel_reason": "Cancelled before entry"
     },
     {
       "ticket": "#17880",
