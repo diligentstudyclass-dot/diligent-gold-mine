@@ -1,13 +1,50 @@
 {
   "app_name": "DILIGENT GOLD MINE",
-  "last_updated": "2026-12-28T00:49:30Z",
+  "last_updated": "2026-12-28T01:58:42Z",
   "performance_overview": {
-    "total_signals": 3,
+    "total_signals": 4,
     "win_rate": "33.3%",
     "total_pips": "+14.9",
     "profitable_days": "1/1"
   },
   "signals": [
+    {
+      "ticket": "#17816",
+      "symbol": "XAUUSD",
+      "order_type": "SELL STOP",
+      "status": "Active",
+      "grade": "A",
+      "total_pips": "+0.0",
+      "entry": "3626.30",
+      "tp1": "3623.30",
+      "tp1_hit": false,
+      "tp2": "3621.30",
+      "tp2_hit": false,
+      "tp3": "3617.30",
+      "tp3_hit": false,
+      "sl": "3629.80",
+      "timeframe": "M30",
+      "created_at": "Dec 28, 01:58AM",
+      "timeline": [
+        {
+          "event": "Signal Created",
+          "time": "Dec 28, 01:58AM",
+          "pips": ""
+        },
+        {
+          "event": "Entry Matched",
+          "time": "Dec 28, 01:58AM",
+          "pips": ""
+        }
+      ],
+      "ai_summary": "M30 price below EMA100 by 4.08. SELL structure intact.",
+      "structure_trend": "M30 price below EMA100 by 4.08. SELL structure intact.",
+      "macd": "MACD(M30) negative",
+      "rsi": "RSI(M30)=28",
+      "volatility": "ATR=11.54 (M30), Automated Gold Scan.",
+      "price_plan": "Resistance 3630.8, target toward 3617.3.",
+      "risk": "Manage position size carefully (max 1-2% risk)."
+    },
     {
       "ticket": "#17812",
       "symbol": "XAUUSD",
