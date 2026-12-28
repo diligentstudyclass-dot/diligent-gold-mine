@@ -1,18 +1,86 @@
 {
   "app_name": "DILIGENT GOLD MINE",
-  "last_updated": "2026-12-28T09:47:36.295629+01:00",
+  "last_updated": "2026-12-28T10:20:15.964347+01:00",
   "performance_overview": {
-    "total_signals": 6,
-    "win_rate": "50.0%",
-    "total_pips": "+99.9",
+    "total_signals": 7,
+    "win_rate": "42.9%",
+    "total_pips": "+64.9",
     "profitable_days": "1/1"
   },
   "signals": [
     {
-      "ticket": "#17836",
+      "ticket": "#17851",
+      "symbol": "XAUUSD",
+      "order_type": "SELL LIMIT",
+      "status": "Active",
+      "grade": "A+",
+      "total_pips": "+0.0",
+      "entry": "3614.20",
+      "tp1": "3611.20",
+      "tp1_hit": false,
+      "tp2": "3609.20",
+      "tp2_hit": false,
+      "tp3": "3605.20",
+      "tp3_hit": false,
+      "sl": "3618.20",
+      "timeframe": "M5",
+      "created_iso": "2026-12-28T10:20:15.964347+01:00",
+      "created_at": "Dec 28, 10:20AM",
+      "entry_matched": false,
+      "timeline": [
+        {
+          "event": "Signal Created",
+          "time": "Dec 28, 10:20AM",
+          "pips": ""
+        }
+      ],
+      "ai_summary": "M5 price below EMA100 by 0.05. SELL structure intact.",
+      "structure_trend": "M5 price below EMA100 by 0.05. SELL structure intact.",
+      "macd": "MACD(M5) negative",
+      "rsi": "RSI(M5)=48.6",
+      "volatility": "ATR=6.38 (low), London/NY active.",
+      "price_plan": "Entry at 3614.20; SL moves to BE at TP1 (3611.20).",
+      "risk": "Auto-cancels in 10 mins if unfilled. SL moves to BE at TP1."
+    },
+    {
+      "ticket": "#17850",
       "symbol": "XAUUSD",
       "order_type": "SELL STOP",
       "status": "Active",
+      "grade": "A+",
+      "total_pips": "+0.0",
+      "entry": "3612.80",
+      "tp1": "3609.80",
+      "tp1_hit": false,
+      "tp2": "3607.80",
+      "tp2_hit": false,
+      "tp3": "3603.80",
+      "tp3_hit": false,
+      "sl": "3616.80",
+      "timeframe": "M5",
+      "created_iso": "2026-12-28T10:18:15.964347+01:00",
+      "created_at": "Dec 28, 10:18AM",
+      "entry_matched": false,
+      "timeline": [
+        {
+          "event": "Signal Created",
+          "time": "Dec 28, 10:18AM",
+          "pips": ""
+        }
+      ],
+      "ai_summary": "M5 price below EMA100 by 0.05. SELL structure intact.",
+      "structure_trend": "M5 price below EMA100 by 0.05. SELL structure intact.",
+      "macd": "MACD(M5) negative",
+      "rsi": "RSI(M5)=48.6",
+      "volatility": "ATR=6.38 (low), London/NY active.",
+      "price_plan": "Entry at 3612.80; SL moves to BE at TP1 (3609.80).",
+      "risk": "Auto-cancels in 10 mins if unfilled. SL moves to BE at TP1."
+    },
+    {
+      "ticket": "#17836",
+      "symbol": "XAUUSD",
+      "order_type": "SELL STOP",
+      "status": "Cancelled",
       "grade": "A+",
       "total_pips": "+0.0",
       "entry": "3611.10",
@@ -32,6 +100,11 @@
           "event": "Signal Created",
           "time": "Dec 28, 09:47AM",
           "pips": ""
+        },
+        {
+          "event": "Cancelled",
+          "time": "Dec 28, 10:20AM",
+          "pips": ""
         }
       ],
       "ai_summary": "M5 price below EMA100 by 6.56. SELL structure intact.",
@@ -40,15 +113,16 @@
       "rsi": "RSI(M5)=55.1",
       "volatility": "ATR=6.12 (active), London/NY Gold liquidity.",
       "price_plan": "Entry at 3611.10; SL moves to BE on TP1 (3608.10).",
-      "risk": "Auto-cancels if unfilled in 10 mins. SL moves to BE at TP1."
+      "risk": "Auto-cancels if unfilled in 10 mins. SL moves to BE at TP1.",
+      "cancel_reason": "Cancelled before entry"
     },
     {
       "ticket": "#17835",
       "symbol": "XAUUSD",
       "order_type": "SELL LIMIT",
-      "status": "Active",
+      "status": "SL Hit",
       "grade": "A",
-      "total_pips": "+0.0",
+      "total_pips": "-35.0",
       "entry": "3611.80",
       "tp1": "3608.80",
       "tp1_hit": false,
@@ -71,6 +145,11 @@
           "event": "Entry Matched",
           "time": "Dec 28, 09:47AM",
           "pips": ""
+        },
+        {
+          "event": "SL Hit",
+          "time": "Dec 28, 10:20AM",
+          "pips": "-35.0 Pips"
         }
       ],
       "ai_summary": "M5 price below EMA100 by 22.94. SELL structure intact.",
