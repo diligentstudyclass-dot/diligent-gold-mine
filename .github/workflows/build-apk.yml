@@ -30,15 +30,20 @@ jobs:
         with:
           channel: 'stable'
 
-      - name: Initialize Android Wrapper & Build APK
+      - name: Initialize Android Wrapper & Add Internet Permission
         run: |
           flutter create --org com.diligentgold.mine --project-name diligent_gold_mine .
+          sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/android:label="diligent_gold_mine"/android:label="DILIGENT GOLD MINE"/' android/app/src/main/AndroidManifest.xml
+
+      - name: Build Release APK
+        run: |
           flutter pub get
           flutter build apk --release
 
       - name: Publish Public APK Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: DILIGENT GOLD MINE v1.0.0
+          tag_name: v1.0.1
+          name: DILIGENT GOLD MINE v1.0.1
           files: build/app/outputs/flutter-apk/app-release.apk
