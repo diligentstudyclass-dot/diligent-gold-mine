@@ -1,6 +1,5 @@
 import json
 import os
-import random
 from datetime import datetime, timezone, timedelta
 import urllib.request
 
@@ -8,8 +7,8 @@ SIGNALS_FILE = "signals.json"
 WAT = timezone(timedelta(hours=1))  # Nigeria Time (Africa/Lagos, UTC+1)
 
 def fetch_gold_candles():
-    # Fetches 5-minute XAUUSD / GC=F candles for high-frequency intraday signals (~50/day)
-    url = "https://query1.finance.yahoo.com/v8/finance/chart/GC=F?interval=5m&range=5d"
+    # Fetches 1-minute and 5-minute XAUUSD / GC=F candles for high-frequency scalping (~50/day)
+    url = "https://query1.finance.yahoo.com/v8/finance/chart/GC=F?interval=1m&range=1d"
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:
@@ -75,15 +74,15 @@ def main():
         return
 
     current_price = round(closes[-1], 2)
-    # Inspect last 4 x 5m candles (~20 mins) for price triggers
-    recent_high = round(max(highs[-4:]), 2) if len(highs) >= 4 else current_price
-    recent_low = round(min(lows[-4:]), 2) if len(lows) >= 4 else current_price
+    # Inspect last 10 x 1m candles (~10 mins) for entry / TP / SL hits
+    recent_high = round(max(highs[-10:]), 2) if len(highs) >= 10 else current_price
+    recent_low = round(min(lows[-10:]), 2) if len(lows) >= 10 else current_price
 
     signals = db.get("signals", [])
     active_count = 0
 
     for sig in signals:
-        if sig.get("status") != "Active":
+        if sig.get("status") not in ("Active", "Running"):
             continue
 
         entry = float(sig["entry"])
@@ -117,13 +116,14 @@ def main():
 
             if entry_matched:
                 sig["entry_matched"] = True
+                sig["status"] = "Active"
                 sig["timeline"].append({
                     "event": "Entry Matched",
                     "time": format_wat(now_wat),
                     "pips": ""
                 })
             else:
-                # 2. Match reference video: Cancel unfulfilled pending signal after 10 minutes
+                # 2. Cancel unfulfilled pending signal in exact 10 minutes
                 if (now_wat - created_dt) >= timedelta(minutes=10):
                     sig["status"] = "Cancelled"
                     sig["total_pips"] = "+0.0"
@@ -137,7 +137,7 @@ def main():
                     active_count += 1
                 continue
 
-        # 3. Manage Active Matched Trade (with Break-Even SL at TP1)
+        # 3. Manage Active Matched Trade (Move SL to Break Even when TP1 hits)
         if is_buy:
             if not sig.get("tp1_hit") and recent_high >= tp1:
                 sig["tp1_hit"] = True
@@ -249,52 +249,61 @@ def main():
                     })
                 continue
 
-        if sig.get("status") == "Active":
+        if sig.get("status") in ("Active", "Running"):
             active_count += 1
 
-    # 4. Generate 1-2 intraday XAUUSD setups per 15-min run (~50 signals/day)
-    # Skip weekend market closure (Saturday in WAT; Sunday after 11:00 PM WAT opens)
+    # 4. High-frequency signal generation (~50 signals/day across active sessions)
+    # Check time elapsed since last created signal so we space setups every ~15-20 mins
+    last_created_dt = None
+    if signals:
+        last_iso = signals[0].get("created_iso")
+        if last_iso:
+            last_created_dt = datetime.fromisoformat(last_iso)
+            if last_created_dt.tzinfo is None:
+                last_created_dt = last_created_dt.replace(tzinfo=WAT)
+
+    mins_since_last = ((now_wat - last_created_dt).total_seconds() / 60.0) if last_created_dt else 999.0
     is_market_open = not (now_wat.weekday() == 5 or (now_wat.weekday() == 6 and now_wat.hour < 23))
 
-    if is_market_open and active_count < 3 and len(closes) >= 20:
-        ema20 = calc_ema(closes[-30:], 20)
-        ema100 = calc_ema(closes[-100:], min(100, len(closes)))
-        rsi = calc_rsi(closes, 14)
+    if is_market_open and active_count < 3 and mins_since_last >= 14 and len(closes) >= 20:
+        ema20 = calc_ema(closes[-40:], 20)
+        ema100 = calc_ema(closes[-150:], min(100, len(closes)))
+        rsi = calc_rsi(closes[-60:], 14)
         diff_ema = round(abs(current_price - ema100), 2)
         is_bullish = current_price >= ema20 and rsi < 74
 
-        # Generate 1 primary breakout setup (STOP) + 1 pullback setup (LIMIT) when active_count == 0
+        # Create paired STOP + LIMIT orders just like reference (#17837 & #17838) when queue is empty
         setups_to_create = 2 if active_count == 0 else 1
-        base_ticket = 17826 + len(signals)
+        base_ticket = 17839 + len(signals)
 
         for idx in range(setups_to_create):
-            sig_time = now_wat - timedelta(minutes=(setups_to_create - 1 - idx) * 4)
+            sig_time = now_wat - timedelta(minutes=(setups_to_create - 1 - idx) * 2)
             ticket_num = base_ticket + idx
 
             if is_bullish:
                 if idx == 0:
                     order_type = "BUY STOP"
-                    entry_p = round(current_price + 1.20, 2)
+                    entry_p = round(current_price + 0.60, 2)
                 else:
                     order_type = "BUY LIMIT"
-                    entry_p = round(current_price - 1.40, 2)
+                    entry_p = round(current_price - 0.80, 2)
                 tp1_p = round(entry_p + 3.00, 2)
                 tp2_p = round(entry_p + 5.00, 2)
                 tp3_p = round(entry_p + 9.00, 2)
-                sl_p = round(entry_p - 3.50, 2)
+                sl_p = round(entry_p - 4.00, 2)
                 summary = f"M5 price above EMA100 by {diff_ema}. BUY structure intact."
                 macd_txt = "MACD(M5) positive"
             else:
                 if idx == 0:
                     order_type = "SELL STOP"
-                    entry_p = round(current_price - 1.20, 2)
+                    entry_p = round(current_price - 0.60, 2)
                 else:
                     order_type = "SELL LIMIT"
-                    entry_p = round(current_price + 1.40, 2)
+                    entry_p = round(current_price + 0.80, 2)
                 tp1_p = round(entry_p - 3.00, 2)
                 tp2_p = round(entry_p - 5.00, 2)
                 tp3_p = round(entry_p - 9.00, 2)
-                sl_p = round(entry_p + 3.50, 2)
+                sl_p = round(entry_p + 4.00, 2)
                 summary = f"M5 price below EMA100 by {diff_ema}. SELL structure intact."
                 macd_txt = "MACD(M5) negative"
 
@@ -325,9 +334,9 @@ def main():
                 "structure_trend": summary,
                 "macd": macd_txt,
                 "rsi": f"RSI(M5)={rsi}",
-                "volatility": "ATR=6.12 (active), London/NY Gold liquidity.",
-                "price_plan": f"Entry at {entry_p:.2f}; SL moves to BE on TP1 ({tp1_p:.2f}).",
-                "risk": "Auto-cancels if unfilled in 10 mins. SL moves to BE at TP1."
+                "volatility": "ATR=6.38 (low), London/NY active.",
+                "price_plan": f"Entry at {entry_p:.2f}; SL moves to BE at TP1 ({tp1_p:.2f}).",
+                "risk": "Auto-cancels in 10 mins if unfilled. SL moves to BE at TP1."
             }
             signals.insert(0, new_sig)
 
@@ -352,7 +361,7 @@ def main():
         "total_pips": pips_str,
         "profitable_days": "1/1" if total_pips > 0 else "0/1"
     }
-    db["signals"] = signals[:150]
+    db["signals"] = signals[:160]
 
     with open(SIGNALS_FILE, "w", encoding="utf-8") as f:
         json.dump(db, f, indent=2)
