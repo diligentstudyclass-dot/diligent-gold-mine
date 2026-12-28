@@ -1,6 +1,6 @@
 {
   "app_name": "DILIGENT GOLD MINE",
-  "last_updated": "2026-12-28T04:57:50.716842+00:00",
+  "last_updated": "2026-12-28T05:56:46.976693+00:00",
   "performance_overview": {
     "total_signals": 4,
     "win_rate": "50.0%",
@@ -9,12 +9,51 @@
   },
   "signals": [
     {
-      "ticket": "#17817",
+      "ticket": "#17818",
       "symbol": "XAUUSD",
-      "order_type": "BUY STOP",
+      "order_type": "SELL STOP",
       "status": "Active",
       "grade": "A+",
       "total_pips": "+0.0",
+      "entry": "3620.00",
+      "tp1": "3617.00",
+      "tp1_hit": false,
+      "tp2": "3615.00",
+      "tp2_hit": false,
+      "tp3": "3611.00",
+      "tp3_hit": false,
+      "sl": "3623.50",
+      "timeframe": "M15",
+      "created_iso": "2026-12-28T05:56:46.976693+00:00",
+      "created_at": "Dec 28, 05:56AM",
+      "entry_matched": false,
+      "timeline": [
+        {
+          "event": "Signal Created",
+          "time": "Dec 28, 05:56AM",
+          "pips": ""
+        },
+        {
+          "event": "Pending Entry (30m Valid)",
+          "time": "Active",
+          "pips": ""
+        }
+      ],
+      "ai_summary": "M15 price below EMA20 (3621.96). SELL pressure intact.",
+      "structure_trend": "M15 price below EMA20 (3621.96). SELL pressure intact.",
+      "macd": "MACD(M15) momentum aligned",
+      "rsi": "RSI(M15)=49.2",
+      "volatility": "Standard Gold session liquidity.",
+      "price_plan": "Entry at 3620.00; SL moves to BE after TP1 (3617.00).",
+      "risk": "Auto-cancels if unfilled in 30 mins. SL moves to BE at TP1."
+    },
+    {
+      "ticket": "#17817",
+      "symbol": "XAUUSD",
+      "order_type": "BUY STOP",
+      "status": "Cancelled",
+      "grade": "A+",
+      "total_pips": "0.0",
       "entry": "3623.90",
       "tp1": "3626.90",
       "tp1_hit": false,
@@ -37,6 +76,11 @@
           "event": "Pending Entry (30m Valid)",
           "time": "Active",
           "pips": ""
+        },
+        {
+          "event": "Cancelled (30m Unfulfilled)",
+          "time": "Dec 28, 05:56AM",
+          "pips": "0 Pips"
         }
       ],
       "ai_summary": "M15 price above EMA20 (3622.10). BUY structure intact.",
