@@ -1,6 +1,6 @@
 {
   "app_name": "DILIGENT GOLD MINE",
-  "last_updated": "2026-12-28T03:48:59Z",
+  "last_updated": "2026-12-28T04:57:50.716842+00:00",
   "performance_overview": {
     "total_signals": 4,
     "win_rate": "50.0%",
@@ -8,6 +8,45 @@
     "profitable_days": "1/1"
   },
   "signals": [
+    {
+      "ticket": "#17817",
+      "symbol": "XAUUSD",
+      "order_type": "BUY STOP",
+      "status": "Active",
+      "grade": "A+",
+      "total_pips": "+0.0",
+      "entry": "3623.90",
+      "tp1": "3626.90",
+      "tp1_hit": false,
+      "tp2": "3628.90",
+      "tp2_hit": false,
+      "tp3": "3632.90",
+      "tp3_hit": false,
+      "sl": "3620.40",
+      "timeframe": "M15",
+      "created_iso": "2026-12-28T04:57:50.716842+00:00",
+      "created_at": "Dec 28, 04:57AM",
+      "entry_matched": false,
+      "timeline": [
+        {
+          "event": "Signal Created",
+          "time": "Dec 28, 04:57AM",
+          "pips": ""
+        },
+        {
+          "event": "Pending Entry (30m Valid)",
+          "time": "Active",
+          "pips": ""
+        }
+      ],
+      "ai_summary": "M15 price above EMA20 (3622.10). BUY structure intact.",
+      "structure_trend": "M15 price above EMA20 (3622.10). BUY structure intact.",
+      "macd": "MACD(M15) momentum aligned",
+      "rsi": "RSI(M15)=43.3",
+      "volatility": "Standard Gold session liquidity.",
+      "price_plan": "Entry at 3623.90; SL moves to BE after TP1 (3626.90).",
+      "risk": "Auto-cancels if unfilled in 30 mins. SL moves to BE at TP1."
+    },
     {
       "ticket": "#17816",
       "symbol": "XAUUSD",
