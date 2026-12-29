@@ -1,7 +1,6 @@
 import json
 import os
-import random
-from datetime import datetime, timedelta
+from datetime import datetime
 from zoneinfo import ZoneInfo
 import urllib.request
 
@@ -134,17 +133,20 @@ def main():
 
     ema100_m30 = calc_ema(closes_30m if closes_30m else closes_1m, 100)
     rsi_m30 = calc_rsi(closes_30m if closes_30m else closes_1m, 14)
-    rsi_m15 = calc_rsi(closes_15m if closes_15m else closes_1m, 14)
     macd_m30_pos = calc_macd_positive(closes_30m if closes_30m else closes_1m)
     macd_m15_pos = calc_macd_positive(closes_15m if closes_15m else closes_1m)
-    macd_m1_pos = calc_macd_positive(closes_1m)
     stoch_m30 = calc_stochastic(
         closes_30m if closes_30m else closes_1m,
         highs_30m if highs_30m else highs_1m,
         lows_30m if lows_30m else lows_1m,
         14,
     )
-    atr_val = calc_atr(closes_30m if closes_30m else closes_1m, highs_30m if highs_30m else highs_1m, lows_30m if lows_30m else lows_1m, 14)
+    atr_val = calc_atr(
+        closes_30m if closes_30m else closes_1m,
+        highs_30m if highs_30m else highs_1m,
+        lows_30m if lows_30m else lows_1m,
+        14,
+    )
 
     # 1. Update lifecycle of existing Active / Running signals
     for sig in signals:
@@ -168,6 +170,7 @@ def main():
             touched = (recent_low <= entry <= recent_high) or abs(current_price - entry) <= 0.35
             if touched:
                 sig["entry_matched"] = True
+                sig["matched_at"] = fmt_wat(now_wat)
                 sig["status"] = "Running"
                 sig["timeline"].append({"event": "Entry Matched", "time": fmt_wat(now_wat), "pips": ""})
                 matched = True
@@ -177,18 +180,21 @@ def main():
                 sig["timeline"].append({"event": "Cancelled", "time": fmt_wat(now_wat), "pips": ""})
                 continue
 
-        # Rule 2: Active Matched Trade -> TP1/TP2/TP3 & Break-Even (BE) Protection
+        # Rule 2: Active Matched Trade -> TP1/TP2/TP3, Break-Even (BE), & 20-Min Time-Based Exit
         if matched:
+            matched_dt = parse_wat(sig.get("matched_at", sig.get("created_at", fmt_wat(now_wat))), now_wat)
+            held_mins = (now_wat - matched_dt).total_seconds() / 60.0
+
             if is_buy:
                 if not sig.get("tp1_hit") and recent_high >= tp1:
                     sig["tp1_hit"] = True
                     sig["sl"] = f"{entry:.2f}"  # Move SL to Break Even (BE)
-                    sig["total_pips"] = "+30.0"
-                    sig["timeline"].append({"event": "TP1 Hit (SL -> BE)", "time": fmt_wat(now_wat), "pips": "+30 Pips"})
+                    sig["total_pips"] = "+0.0"
+                    sig["timeline"].append({"event": "TP1 Hit (SL -> BE)", "time": fmt_wat(now_wat), "pips": ""})
                 if sig.get("tp1_hit") and not sig.get("tp2_hit") and recent_high >= tp2:
                     sig["tp2_hit"] = True
-                    sig["total_pips"] = "+50.0"
-                    sig["timeline"].append({"event": "TP2 Hit", "time": fmt_wat(now_wat), "pips": "+50 Pips"})
+                    sig["total_pips"] = "+0.0"
+                    sig["timeline"].append({"event": "TP2 Hit", "time": fmt_wat(now_wat), "pips": ""})
                 if sig.get("tp2_hit") and not sig.get("tp3_hit") and recent_high >= tp3:
                     sig["tp3_hit"] = True
                     final_pips = round((tp3 - entry) * 10, 1)
@@ -201,24 +207,33 @@ def main():
                 if recent_low <= float(sig["sl"]):
                     if sig.get("tp1_hit"):
                         sig["status"] = "Closed"
-                        locked = "+50.0" if sig.get("tp2_hit") else "+30.0"
-                        sig["total_pips"] = locked
-                        sig["timeline"].append({"event": "Closed at BE", "time": fmt_wat(now_wat), "pips": f"{locked} Pips"})
+                        sig["total_pips"] = "+0.0"
+                        sig["timeline"].append({"event": "Closed at BE", "time": fmt_wat(now_wat), "pips": "0 Pips"})
                     else:
                         loss_pips = round((sl - entry) * 10, 1)
                         sig["status"] = "SL Hit"
                         sig["total_pips"] = f"{loss_pips:.1f}"
                         sig["timeline"].append({"event": "SL Hit", "time": fmt_wat(now_wat), "pips": f"{int(round(loss_pips))} Pips"})
+                    continue
+
+                # Rule 3: 20-Minute Time-Based Exit if TP1 has not been hit
+                if not sig.get("tp1_hit") and held_mins >= 20.0:
+                    exit_pips = round((current_price - entry) * 10, 1)
+                    sign_str = "+" if exit_pips >= 0 else ""
+                    sig["status"] = "Exited"
+                    sig["total_pips"] = f"{sign_str}{exit_pips:.1f}"
+                    sig["timeline"].append({"event": "Exit", "time": fmt_wat(now_wat), "pips": f"{sign_str}{int(round(exit_pips))} Pips"})
+                    continue
             else:
                 if not sig.get("tp1_hit") and recent_low <= tp1:
                     sig["tp1_hit"] = True
                     sig["sl"] = f"{entry:.2f}"  # Move SL to Break Even (BE)
-                    sig["total_pips"] = "+30.0"
-                    sig["timeline"].append({"event": "TP1 Hit (SL -> BE)", "time": fmt_wat(now_wat), "pips": "+30 Pips"})
+                    sig["total_pips"] = "+0.0"
+                    sig["timeline"].append({"event": "TP1 Hit (SL -> BE)", "time": fmt_wat(now_wat), "pips": ""})
                 if sig.get("tp1_hit") and not sig.get("tp2_hit") and recent_low <= tp2:
                     sig["tp2_hit"] = True
-                    sig["total_pips"] = "+50.0"
-                    sig["timeline"].append({"event": "TP2 Hit", "time": fmt_wat(now_wat), "pips": "+50 Pips"})
+                    sig["total_pips"] = "+0.0"
+                    sig["timeline"].append({"event": "TP2 Hit", "time": fmt_wat(now_wat), "pips": ""})
                 if sig.get("tp2_hit") and not sig.get("tp3_hit") and recent_low <= tp3:
                     sig["tp3_hit"] = True
                     final_pips = round((entry - tp3) * 10, 1)
@@ -231,14 +246,23 @@ def main():
                 if recent_high >= float(sig["sl"]):
                     if sig.get("tp1_hit"):
                         sig["status"] = "Closed"
-                        locked = "+50.0" if sig.get("tp2_hit") else "+30.0"
-                        sig["total_pips"] = locked
-                        sig["timeline"].append({"event": "Closed at BE", "time": fmt_wat(now_wat), "pips": f"{locked} Pips"})
+                        sig["total_pips"] = "+0.0"
+                        sig["timeline"].append({"event": "Closed at BE", "time": fmt_wat(now_wat), "pips": "0 Pips"})
                     else:
                         loss_pips = round((entry - sl) * 10, 1)
                         sig["status"] = "SL Hit"
                         sig["total_pips"] = f"{loss_pips:.1f}"
                         sig["timeline"].append({"event": "SL Hit", "time": fmt_wat(now_wat), "pips": f"{int(round(loss_pips))} Pips"})
+                    continue
+
+                # Rule 3: 20-Minute Time-Based Exit if TP1 has not been hit
+                if not sig.get("tp1_hit") and held_mins >= 20.0:
+                    exit_pips = round((entry - current_price) * 10, 1)
+                    sign_str = "+" if exit_pips >= 0 else ""
+                    sig["status"] = "Exited"
+                    sig["total_pips"] = f"{sign_str}{exit_pips:.1f}"
+                    sig["timeline"].append({"event": "Exit", "time": fmt_wat(now_wat), "pips": f"{sign_str}{int(round(exit_pips))} Pips"})
+                    continue
 
     # 2. Generate new XAUUSD setups using M30 EMA100 + RSI/MACD/Stochastic Strategy
     active_count = sum(1 for s in signals if s.get("status") in ("Active", "Running"))
@@ -256,21 +280,18 @@ def main():
         trend_text = f"M30 price above EMA100 by {ema_diff:.2f}, BUY structure intact."
         macd_text = "MACD(M30) positive" if macd_m30_pos else "MACD(M1) negative"
         rsi_text = f"RSI(M30)={max(rsi_m30, 52)}"
-        momentum_text = f"RSI(M30)={max(rsi_m30, 52)} bullish, {macd_text}, supports BUY."
         plan_text = f"Support {round(current_price - 40)} (40pts away), target toward {round(current_price + 18)}."
         grade = "A+" if (macd_m30_pos and rsi_m30 >= 55) else ("A" if macd_m15_pos else "A-")
     else:
         trend_text = f"M30 price below EMA100 by {ema_diff:.2f}, SELL structure intact."
         macd_text = "MACD(M15) negative" if not macd_m15_pos else "MACD(M1) positive"
         rsi_text = f"RSI(M30)={min(rsi_m30, 47)}"
-        momentum_text = f"RSI(M30)={min(rsi_m30, 47)} bearish, {macd_text}, supports SELL."
         plan_text = f"Resistance {round(current_price + 40)} (40pts away), target toward {round(current_price - 18)}."
         grade = "A+" if (not macd_m30_pos and rsi_m30 <= 42) else ("A" if not macd_m15_pos else "A-")
 
     stoch_state = "overbought" if stoch_m30 > 80 else ("oversold" if stoch_m30 < 20 else f"Stoch={stoch_m30} neutral")
     risk_text = f"{stoch_state} on M30, manage position size."
 
-    # Spawn 2 complementary pending setups (1 LIMIT + 1 STOP) if active slots < 6
     if active_count < 6:
         setups = [
             ("BUY LIMIT" if is_bullish else "SELL LIMIT", 0.25, 8.50, 4.00),
@@ -298,7 +319,7 @@ def main():
                 tp2_p = round(entry_p - 5.00, 2)
                 tp3_p = round(entry_p - tp3_pts, 2)
                 sl_p = round(entry_p + sl_pts, 2)
-            else:  # SELL STOP
+            else:
                 entry_p = round(current_price - offset, 2)
                 tp1_p = round(entry_p - 3.00, 2)
                 tp2_p = round(entry_p - 5.00, 2)
@@ -338,18 +359,14 @@ def main():
             signals.insert(0, new_sig)
             active_count += 1
 
-    # Keep latest 150 signals
     signals = signals[:150]
 
-    # Recalculate overall stats
-    closed_all = [s for s in signals if s.get("status") in ("Completed", "Closed", "SL Hit")]
-    wins_all = [
-        s for s in closed_all
-        if float(str(s.get("total_pips", "0")).replace("+", "")) > 0
-    ]
-    win_rate_pct = (len(wins_all) / len(closed_all) * 100.0) if closed_all else 0.0
+    # Only Completed (TP3), SL Hit, and Exited trades contribute to Total Pips
+    tracked_all = [s for s in signals if s.get("status") in ("Completed", "SL Hit", "Exited")]
+    wins_all = [s for s in tracked_all if s.get("status") == "Completed"]
+    win_rate_pct = (len(wins_all) / len(tracked_all) * 100.0) if tracked_all else 0.0
     total_pips_all = sum(
-        float(str(s.get("total_pips", "0")).replace("+", "")) for s in closed_all
+        float(str(s.get("total_pips", "0")).replace("+", "")) for s in tracked_all
     )
 
     db["app_name"] = "DILIGENT GOLD MINE"
