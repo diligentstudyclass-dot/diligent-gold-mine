@@ -10,6 +10,18 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
     FlutterLocalNotificationsPlugin();
 
+double _parseDouble(dynamic val) {
+  if (val == null) return 0.0;
+  if (val is num) return val.toDouble();
+  final cleaned = val
+      .toString()
+      .replaceAll('+', '')
+      .replaceAll(',', '')
+      .replaceAll('Pips', '')
+      .trim();
+  return double.tryParse(cleaned) ?? 0.0;
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   const AndroidInitializationSettings initAndroid =
@@ -62,12 +74,19 @@ class TimelineEvent {
   });
 
   factory TimelineEvent.fromJson(Map<String, dynamic> json) {
+    final title = (json['title'] ?? json['event'] ?? '').toString();
+    final pips = (json['pips'] ?? '').toString();
+    final lower = '$title $pips'.toLowerCase();
+    final isLoss = json['isLoss'] ??
+        (lower.contains('sl hit') ||
+            lower.contains('cancelled') ||
+            pips.trim().startsWith('-'));
     return TimelineEvent(
-      title: json['title'] ?? '',
-      timestamp: json['timestamp'] ?? '',
-      pips: json['pips'] ?? '',
-      isSuccess: json['isSuccess'] ?? true,
-      isLoss: json['isLoss'] ?? false,
+      title: title,
+      timestamp: (json['timestamp'] ?? json['time'] ?? '').toString(),
+      pips: pips,
+      isSuccess: json['isSuccess'] ?? !isLoss,
+      isLoss: isLoss,
     );
   }
 }
@@ -120,38 +139,98 @@ class GoldSignal {
   });
 
   factory GoldSignal.fromJson(Map<String, dynamic> json) {
+    final createdAtStr =
+        (json['createdAt'] ?? json['created_at'] ?? '').toString();
     DateTime parsedDate = DateTime.now();
-    try {
-      if (json['isoDate'] != null) {
-        parsedDate = DateTime.parse(json['isoDate']);
+    final isoRaw =
+        (json['isoDate'] ?? json['created_at_iso'] ?? json['timestamp'])
+            ?.toString();
+
+    if (isoRaw != null && isoRaw.isNotEmpty) {
+      final dt = DateTime.tryParse(isoRaw);
+      if (dt != null) parsedDate = dt.toLocal();
+    } else if (createdAtStr.isNotEmpty) {
+      const months = [
+        'jan', 'feb', 'mar', 'apr', 'may', 'jun',
+        'jul', 'aug', 'sep', 'oct', 'nov', 'dec'
+      ];
+      final m = RegExp(
+        r'^([A-Za-z]{3})\s+(\d{1,2})(?:,\s*(\d{1,2}):(\d{2})\s*(AM|PM)?)?',
+        caseSensitive: false,
+      ).firstMatch(createdAtStr.trim());
+      if (m != null) {
+        final mIdx = months.indexOf(m.group(1)!.toLowerCase());
+        final day = int.tryParse(m.group(2)!) ?? 1;
+        int hour = int.tryParse(m.group(3) ?? '0') ?? 0;
+        final minute = int.tryParse(m.group(4) ?? '0') ?? 0;
+        final ampm = (m.group(5) ?? '').toUpperCase();
+        if (ampm == 'PM' && hour < 12) hour += 12;
+        if (ampm == 'AM' && hour == 12) hour = 0;
+        if (mIdx != -1) {
+          parsedDate = DateTime.utc(
+            DateTime.now().year,
+            mIdx + 1,
+            day,
+            hour,
+            minute,
+          ).toLocal();
+        }
       }
-    } catch (_) {}
+    }
 
     final rawTimeline = (json['timeline'] as List<dynamic>? ?? [])
-        .map((e) => TimelineEvent.fromJson(e as Map<String, dynamic>))
+        .whereType<Map<String, dynamic>>()
+        .map((e) => TimelineEvent.fromJson(e))
         .toList();
 
+    final entryVal = _parseDouble(json['entry']);
+    final slVal = _parseDouble(json['sl']);
+    final tp1Hit = json['tp1_hit'] == true;
+    final slAtBeVal =
+        json['slAtBe'] == true || (tp1Hit && (slVal - entryVal).abs() < 0.01);
+
+    final rawId = (json['id'] ?? json['ticket'] ?? '')
+        .toString()
+        .replaceAll('#', '')
+        .trim();
+
+    final summary =
+        (json['aiSummary'] ?? json['ai_summary'] ?? '').toString();
+    final pricePlan = (json['price_plan'] ?? '').toString();
+    final volatility = (json['volatility'] ?? '').toString();
+    final combinedAnalysis = (json['aiAnalysis'] ?? '').toString().isNotEmpty
+        ? json['aiAnalysis'].toString()
+        : [summary, pricePlan, volatility]
+            .where((s) => s.isNotEmpty)
+            .join('\n\n');
+
     return GoldSignal(
-      id: (json['id'] ?? '').toString(),
-      pair: json['pair'] ?? 'XAUUSD',
-      orderType: json['orderType'] ?? 'BUY STOP',
-      status: json['status'] ?? 'Active',
-      grade: json['grade'] ?? 'A+',
-      entry: (json['entry'] ?? 0).toDouble(),
-      tp1: (json['tp1'] ?? 0).toDouble(),
-      tp2: (json['tp2'] ?? 0).toDouble(),
-      tp3: (json['tp3'] ?? 0).toDouble(),
-      sl: (json['sl'] ?? 0).toDouble(),
-      slAtBe: json['slAtBe'] ?? false,
-      totalPips: (json['totalPips'] ?? 0).toDouble(),
-      createdAt: json['createdAt'] ?? '',
+      id: rawId,
+      pair: (json['pair'] ?? json['symbol'] ?? 'XAUUSD').toString(),
+      orderType:
+          (json['orderType'] ?? json['order_type'] ?? 'BUY STOP').toString(),
+      status: (json['status'] ?? 'Active').toString(),
+      grade: (json['grade'] ?? 'A+').toString(),
+      entry: entryVal,
+      tp1: _parseDouble(json['tp1']),
+      tp2: _parseDouble(json['tp2']),
+      tp3: _parseDouble(json['tp3']),
+      sl: slVal,
+      slAtBe: slAtBeVal,
+      totalPips: _parseDouble(json['totalPips'] ?? json['total_pips']),
+      createdAt: createdAtStr,
       createdDate: parsedDate,
-      session: json['session'] ?? 'London Active',
-      aiSummary: json['aiSummary'] ?? '',
-      structureTrend: json['structureTrend'] ?? 'M30 EMA100 aligned',
-      macdText: json['macdText'] ?? 'Momentum confirmed',
-      rsiText: json['rsiText'] ?? 'RSI within zone',
-      aiAnalysis: json['aiAnalysis'] ?? (json['aiSummary'] ?? ''),
+      session: (json['session'] ?? json['timeframe'] ?? 'M30').toString(),
+      aiSummary: summary,
+      structureTrend: (json['structureTrend'] ??
+              json['structure_trend'] ??
+              'M30 EMA100 aligned')
+          .toString(),
+      macdText:
+          (json['macdText'] ?? json['macd'] ?? 'Momentum confirmed').toString(),
+      rsiText:
+          (json['rsiText'] ?? json['rsi'] ?? 'RSI within zone').toString(),
+      aiAnalysis: combinedAnalysis,
       timeline: rawTimeline,
     );
   }
@@ -186,6 +265,7 @@ String relativeTimeLabel(DateTime dt, String fallback) {
 Color statusColor(String status) {
   switch (status) {
     case 'Active':
+    case 'Pending':
       return const Color(0xFF10B981);
     case 'Completed':
       return const Color(0xFF10B981);
@@ -205,7 +285,10 @@ Color statusColor(String status) {
 double computeNetPips(List<GoldSignal> list) {
   double total = 0.0;
   for (final s in list) {
-    if (s.status == 'Completed' || s.status == 'SL Hit' || s.status == 'Exited') {
+    if (s.status == 'Completed' ||
+        s.status == 'Closed' ||
+        s.status == 'SL Hit' ||
+        s.status == 'Exited') {
       total += s.totalPips;
     }
   }
@@ -309,11 +392,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
               ? decoded
               : (decoded['signals'] as List<dynamic>? ?? []);
           final parsed = list
-              .map((item) => GoldSignal.fromJson(item as Map<String, dynamic>))
+              .whereType<Map<String, dynamic>>()
+              .map((item) => GoldSignal.fromJson(item))
               .toList();
 
           for (final sig in parsed) {
-            final key = '${sig.id}_${sig.status}';
+            final key = '${sig.id}_${sig.status}_${sig.slAtBe}';
             if (!_notifiedEvents.contains(key)) {
               _notifiedEvents.add(key);
               if (_initialLoadDone) {
@@ -399,7 +483,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
           items: const [
             BottomNavigationBarItem(icon: Icon(Icons.bolt), label: 'Home'),
             BottomNavigationBarItem(icon: Icon(Icons.history), label: 'History'),
-            BottomNavigationBarItem(icon: Icon(Icons.diamond_outlined), label: 'Gold Mine'),
+            BottomNavigationBarItem(
+                icon: Icon(Icons.diamond_outlined), label: 'Gold Mine'),
           ],
         ),
       ),
@@ -430,16 +515,20 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
-    final todaySignals = signals.where((s) =>
-        s.createdDate.year == now.year &&
-        s.createdDate.month == now.month &&
-        s.createdDate.day == now.day).toList();
+    final todaySignals = signals
+        .where((s) =>
+            s.createdDate.year == now.year &&
+            s.createdDate.month == now.month &&
+            s.createdDate.day == now.day)
+        .toList();
 
-    final closedToday = todaySignals.where((s) =>
-        s.status == 'Completed' ||
-        s.status == 'Closed' ||
-        s.status == 'SL Hit' ||
-        s.status == 'Exited').toList();
+    final closedToday = todaySignals
+        .where((s) =>
+            s.status == 'Completed' ||
+            s.status == 'Closed' ||
+            s.status == 'SL Hit' ||
+            s.status == 'Exited')
+        .toList();
 
     final winsToday = closedToday
         .where((s) =>
@@ -454,9 +543,12 @@ class HomeScreen extends StatelessWidget {
 
     final todayPips = computeNetPips(todaySignals);
     final isPositive = todayPips >= 0;
-    final pipsColor = isPositive ? const Color(0xFF10B981) : const Color(0xFFEF4444);
+    final pipsColor =
+        isPositive ? const Color(0xFF10B981) : const Color(0xFFEF4444);
 
-    final activeSignals = signals.where((s) => s.status == 'Active').toList();
+    final activeSignals = signals
+        .where((s) => s.status == 'Active' || s.status == 'Pending')
+        .toList();
 
     return RefreshIndicator(
       color: const Color(0xFFF5B727),
@@ -472,7 +564,8 @@ class HomeScreen extends StatelessWidget {
                   color: const Color(0xFF2B2314),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.diamond, color: Color(0xFFF5B727), size: 22),
+                child:
+                    const Icon(Icons.diamond, color: Color(0xFFF5B727), size: 22),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -481,7 +574,8 @@ class HomeScreen extends StatelessWidget {
                   children: [
                     const Text(
                       'DILIGENT GOLD MINE',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      style:
+                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 3),
                     Row(
@@ -521,7 +615,8 @@ class HomeScreen extends StatelessWidget {
               ),
               IconButton(
                 onPressed: onTestAlert,
-                icon: const Icon(Icons.notifications_active, color: Color(0xFFF5B727)),
+                icon: const Icon(Icons.notifications_active,
+                    color: Color(0xFFF5B727)),
                 tooltip: 'Test Push Alert',
               ),
             ],
@@ -549,7 +644,8 @@ class HomeScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text('Win Rate',
-                              style: TextStyle(color: Colors.white54, fontSize: 12)),
+                              style: TextStyle(
+                                  color: Colors.white54, fontSize: 12)),
                           const SizedBox(height: 4),
                           Text(
                             '$winRate%',
@@ -564,12 +660,15 @@ class HomeScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text('Total Pips (TP3/SL/Exit)',
-                              style: TextStyle(color: Colors.white54, fontSize: 12)),
+                              style: TextStyle(
+                                  color: Colors.white54, fontSize: 12)),
                           const SizedBox(height: 4),
                           Row(
                             children: [
                               Icon(
-                                isPositive ? Icons.trending_up : Icons.trending_down,
+                                isPositive
+                                    ? Icons.trending_up
+                                    : Icons.trending_down,
                                 color: pipsColor,
                                 size: 22,
                               ),
@@ -601,7 +700,8 @@ class HomeScreen extends StatelessWidget {
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: const Color(0xFF10312B),
                   borderRadius: BorderRadius.circular(20),
@@ -646,7 +746,8 @@ class HomeScreen extends StatelessWidget {
                       errorDetail,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white38, fontSize: 11),
+                      style:
+                          const TextStyle(color: Colors.white38, fontSize: 11),
                     ),
                   ],
                   const SizedBox(height: 14),
@@ -698,7 +799,8 @@ class SignalCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isBuy = signal.orderType.toUpperCase().contains('BUY');
-    final badgeColor = isBuy ? const Color(0xFF10B981) : const Color(0xFFEF4444);
+    final badgeColor =
+        isBuy ? const Color(0xFF10B981) : const Color(0xFFEF4444);
     final sColor = statusColor(signal.status);
     final stars = signal.grade == 'A+' ? '★★★★★' : '★★★★☆';
 
@@ -767,7 +869,8 @@ class SignalCard extends StatelessWidget {
                       const SizedBox(height: 3),
                       Text(
                         '${relativeTimeLabel(signal.createdDate, signal.createdAt)} • #${signal.id}',
-                        style: const TextStyle(color: Colors.white54, fontSize: 12),
+                        style: const TextStyle(
+                            color: Colors.white54, fontSize: 12),
                       ),
                     ],
                   ),
@@ -819,6 +922,47 @@ class SignalCard extends StatelessWidget {
                 ),
               ],
             ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                _miniLevel(context, 'TP2', signal.tp2, const Color(0xFF10B981)),
+                _miniLevel(context, 'TP3', signal.tp3, const Color(0xFF10B981)),
+                Expanded(
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0D0E14),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Timeframe',
+                                style: TextStyle(
+                                    color: Colors.white54, fontSize: 10)),
+                            const SizedBox(height: 2),
+                            Text(
+                              signal.session,
+                              style: const TextStyle(
+                                  color: Colors.white70,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12),
+                            ),
+                          ],
+                        ),
+                        const Icon(Icons.chevron_right,
+                            size: 16, color: Color(0xFFF5B727)),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
       ),
@@ -844,7 +988,8 @@ class SignalCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(label,
-                      style: const TextStyle(color: Colors.white54, fontSize: 10)),
+                      style:
+                          const TextStyle(color: Colors.white54, fontSize: 10)),
                   const SizedBox(height: 2),
                   Text(
                     value.toStringAsFixed(2),
@@ -981,7 +1126,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
-    final historyOnly = widget.signals.where((s) => s.status != 'Active').toList();
+    final historyOnly = widget.signals
+        .where((s) => s.status != 'Active' && s.status != 'Pending')
+        .toList();
 
     final filtered = historyOnly.where((s) {
       if (!_selectedStatuses.contains(s.status)) return false;
@@ -1379,8 +1526,8 @@ class SignalDetailScreen extends StatelessWidget {
             children: [
               Expanded(
                 child: ElevatedButton.icon(
-                  onPressed: () =>
-                      _openTerminal('metatrader4://', 'net.metaquotes.metatrader4'),
+                  onPressed: () => _openTerminal(
+                      'metatrader4://', 'net.metaquotes.metatrader4'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF6348F4),
                     foregroundColor: Colors.white,
@@ -1393,8 +1540,8 @@ class SignalDetailScreen extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: ElevatedButton.icon(
-                  onPressed: () =>
-                      _openTerminal('metatrader5://', 'net.metaquotes.metatrader5'),
+                  onPressed: () => _openTerminal(
+                      'metatrader5://', 'net.metaquotes.metatrader5'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFFF5B727),
                     foregroundColor: Colors.black,
@@ -1543,8 +1690,8 @@ class GoldMineAboutScreen extends StatelessWidget {
                 color: const Color(0xFFEF4444),
                 title: 'YouTube: LEARNING REPUBLIC',
                 subtitle: 'Subscribe for tutorials & market breakdowns',
-                onTap: () => _launchLink(
-                    'https://www.youtube.com/@LEARNINGREPUBLIC'),
+                onTap: () =>
+                    _launchLink('https://www.youtube.com/@LEARNINGREPUBLIC'),
               ),
               const SizedBox(height: 10),
               _contactTile(
