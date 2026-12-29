@@ -329,12 +329,16 @@ class HomeScreen extends StatelessWidget {
     }).toList();
 
     final winsToday = closedToday.where((s) {
-      final pips = double.tryParse((s['total_pips'] ?? '0').toString().replaceAll('+', '')) ?? 0;
-      return pips > 0;
+      final st = (s['status'] ?? '').toString().toLowerCase();
+      return st == 'completed';
     }).length;
 
     final winRate = closedToday.isEmpty ? 0 : ((winsToday / closedToday.length) * 100).round();
+
+    // Only Completed (TP3 hit) and SL Hit trades contribute to Total Pips
     final totalPips = todaySignals.fold<double>(0.0, (sum, s) {
+      final st = (s['status'] ?? '').toString().toLowerCase();
+      if (st != 'completed' && st != 'sl hit') return sum;
       return sum + (double.tryParse((s['total_pips'] ?? '0').toString().replaceAll('+', '')) ?? 0.0);
     });
 
@@ -410,11 +414,17 @@ class HomeScreen extends StatelessWidget {
                       const SizedBox(width: 12),
                       Expanded(
                         child: _StatTile(
-                          icon: Icons.trending_up_rounded,
-                          iconColor: const Color(0xFF10B981),
+                          icon: totalPips < 0
+                              ? Icons.trending_down_rounded
+                              : Icons.trending_up_rounded,
+                          iconColor: totalPips < 0
+                              ? const Color(0xFFEF4444)
+                              : const Color(0xFF10B981),
                           label: 'Total Pips',
                           value: '${totalPips >= 0 ? '+' : ''}${totalPips.toStringAsFixed(1)}',
-                          valueColor: const Color(0xFF10B981),
+                          valueColor: totalPips < 0
+                              ? const Color(0xFFEF4444)
+                              : const Color(0xFF10B981),
                         ),
                       ),
                     ],
@@ -844,12 +854,16 @@ class HistoryScreen extends StatelessWidget {
     }).toList();
 
     final wins = closed.where((s) {
-      final p = double.tryParse((s['total_pips'] ?? '0').toString().replaceAll('+', '')) ?? 0;
-      return p > 0;
+      final st = (s['status'] ?? '').toString().toLowerCase();
+      return st == 'completed';
     }).length;
 
     final winRate = closed.isEmpty ? 0.0 : (wins / closed.length) * 100;
+
+    // Only Completed (TP3 hit) and SL Hit trades contribute to Total Pips
     final pipsSum = historyOnly.fold<double>(0.0, (sum, s) {
+      final st = (s['status'] ?? '').toString().toLowerCase();
+      if (st != 'completed' && st != 'sl hit') return sum;
       return sum + (double.tryParse((s['total_pips'] ?? '0').toString().replaceAll('+', '')) ?? 0.0);
     });
 
@@ -932,11 +946,17 @@ class HistoryScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: _StatTile(
-                          icon: Icons.trending_up_rounded,
-                          iconColor: const Color(0xFF10B981),
+                          icon: pipsSum < 0
+                              ? Icons.trending_down_rounded
+                              : Icons.trending_up_rounded,
+                          iconColor: pipsSum < 0
+                              ? const Color(0xFFEF4444)
+                              : const Color(0xFF10B981),
                           label: 'Total Pips',
                           value: '${pipsSum >= 0 ? '+' : ''}${pipsSum.toStringAsFixed(1)}',
-                          valueColor: const Color(0xFF10B981),
+                          valueColor: pipsSum < 0
+                              ? const Color(0xFFEF4444)
+                              : const Color(0xFF10B981),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -1102,6 +1122,7 @@ class SignalDetailScreen extends StatelessWidget {
     final orderType = (signal['order_type'] ?? '').toString();
     final isBuy = orderType.toUpperCase().contains('BUY');
     final pips = (signal['total_pips'] ?? '+0.0').toString();
+    final isNeg = pips.startsWith('-');
     final timeline = (signal['timeline'] as List<dynamic>? ?? [])
         .map((e) => Map<String, dynamic>.from(e as Map))
         .toList();
@@ -1197,7 +1218,7 @@ class SignalDetailScreen extends StatelessWidget {
                     style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
-                        color: pips.startsWith('-') ? Colors.redAccent : const Color(0xFF10B981))),
+                        color: isNeg ? const Color(0xFFEF4444) : const Color(0xFF10B981))),
               ],
             ),
           ),
@@ -1312,7 +1333,7 @@ class SignalDetailScreen extends StatelessWidget {
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               color: stepPips.startsWith('-')
-                                  ? Colors.redAccent
+                                  ? const Color(0xFFEF4444)
                                   : const Color(0xFF10B981),
                             ),
                           ),
