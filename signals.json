@@ -1,6 +1,6 @@
 {
   "app_name": "DILIGENT GOLD MINE",
-  "last_updated": "2026-12-29T14:03:07.721331+01:00",
+  "last_updated": "2026-12-29T14:08:07.541416+01:00",
   "performance_overview": {
     "total_signals": 150,
     "win_rate": "41.2%",
@@ -12,8 +12,8 @@
       "ticket": "#18071",
       "symbol": "XAUUSD",
       "order_type": "SELL STOP",
-      "status": "Active",
-      "entry_matched": false,
+      "status": "Running",
+      "entry_matched": true,
       "grade": "A+",
       "total_pips": "+0.0",
       "entry": "3601.22",
@@ -31,6 +31,11 @@
           "event": "Signal Created",
           "time": "Dec 29, 02:03PM",
           "pips": ""
+        },
+        {
+          "event": "Entry Matched",
+          "time": "Dec 29, 02:08PM",
+          "pips": ""
         }
       ],
       "ai_summary": "M30 price below EMA100 by 16.57, SELL structure intact.",
@@ -39,7 +44,8 @@
       "rsi": "RSI(M30)=22",
       "volatility": "ATR=8.33 (low), US + London active.",
       "price_plan": "Resistance 3642 (40pts away), target toward 3584.",
-      "risk": "oversold on M30, manage position size."
+      "risk": "oversold on M30, manage position size.",
+      "matched_at": "Dec 29, 02:08PM"
     },
     {
       "ticket": "#18070",
