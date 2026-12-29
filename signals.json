@@ -1,95 +1,128 @@
 {
   "app_name": "DILIGENT GOLD MINE",
-  "last_updated": "2026-12-29T18:13:07.406605+01:00",
+  "last_updated": "2026-12-29T18:18:07.806309+01:00",
   "performance_overview": {
-    "total_signals": 146,
-    "win_rate": "77.9%",
-    "total_pips": "-310.0",
+    "total_signals": 147,
+    "win_rate": "78.1%",
+    "total_pips": "-485.0",
     "profitable_days": "0/1"
   },
   "signals": [
     {
-      "ticket": "#18230",
+      "ticket": "#18233",
       "symbol": "XAUUSD",
       "order_type": "SELL LIMIT",
       "status": "Active",
       "entry_matched": false,
       "grade": "A+",
       "total_pips": "+0.0",
-      "entry": "3569.93",
-      "tp1": "3566.93",
+      "entry": "3570.56",
+      "tp1": "3567.56",
       "tp1_hit": false,
-      "tp2": "3564.93",
+      "tp2": "3565.56",
       "tp2_hit": false,
-      "tp3": "3560.93",
+      "tp3": "3561.56",
       "tp3_hit": false,
-      "sl": "3573.93",
+      "sl": "3574.56",
       "timeframe": "M30",
-      "created_at": "Dec 29, 06:13PM",
+      "created_at": "Dec 29, 06:18PM",
       "timeline": [
         {
           "event": "Signal Created",
-          "time": "Dec 29, 06:13PM",
+          "time": "Dec 29, 06:18PM",
           "pips": ""
         }
       ],
-      "ai_summary": "M30 price below EMA100 by 42.75, SELL structure intact.",
-      "structure_trend": "M30 price below EMA100 by 42.75, SELL structure intact.",
+      "ai_summary": "M30 price below EMA100 by 42.29, SELL structure intact.",
+      "structure_trend": "M30 price below EMA100 by 42.29, SELL structure intact.",
       "macd": "MACD(M15) negative",
-      "rsi": "RSI(M30)=16",
-      "volatility": "ATR=8.64 (low), US active.",
-      "price_plan": "Resistance 3609 (40pts away), target toward 3551.",
+      "rsi": "RSI(M30)=17",
+      "volatility": "ATR=8.69 (low), US active.",
+      "price_plan": "Resistance 3610 (40pts away), target toward 3552.",
       "risk": "oversold on M30, manage position size."
     },
     {
-      "ticket": "#18229",
+      "ticket": "#18232",
       "symbol": "XAUUSD",
       "order_type": "SELL LIMIT",
       "status": "Active",
       "entry_matched": false,
       "grade": "A+",
       "total_pips": "+0.0",
-      "entry": "3569.48",
-      "tp1": "3566.48",
+      "entry": "3570.11",
+      "tp1": "3567.11",
       "tp1_hit": false,
-      "tp2": "3564.48",
+      "tp2": "3565.11",
       "tp2_hit": false,
-      "tp3": "3560.98",
+      "tp3": "3561.61",
       "tp3_hit": false,
-      "sl": "3573.48",
+      "sl": "3574.11",
       "timeframe": "M30",
-      "created_at": "Dec 29, 06:13PM",
+      "created_at": "Dec 29, 06:18PM",
       "timeline": [
         {
           "event": "Signal Created",
-          "time": "Dec 29, 06:13PM",
+          "time": "Dec 29, 06:18PM",
           "pips": ""
         }
       ],
-      "ai_summary": "M30 price below EMA100 by 42.75, SELL structure intact.",
-      "structure_trend": "M30 price below EMA100 by 42.75, SELL structure intact.",
+      "ai_summary": "M30 price below EMA100 by 42.29, SELL structure intact.",
+      "structure_trend": "M30 price below EMA100 by 42.29, SELL structure intact.",
       "macd": "MACD(M15) negative",
-      "rsi": "RSI(M30)=16",
-      "volatility": "ATR=8.64 (low), US active.",
-      "price_plan": "Resistance 3609 (40pts away), target toward 3551.",
+      "rsi": "RSI(M30)=17",
+      "volatility": "ATR=8.69 (low), US active.",
+      "price_plan": "Resistance 3610 (40pts away), target toward 3552.",
       "risk": "oversold on M30, manage position size."
     },
     {
-      "ticket": "#18228",
+      "ticket": "#18231",
       "symbol": "XAUUSD",
       "order_type": "SELL STOP",
       "status": "Active",
       "entry_matched": false,
       "grade": "A+",
       "total_pips": "+0.0",
-      "entry": "3568.87",
-      "tp1": "3565.87",
+      "entry": "3569.24",
+      "tp1": "3566.24",
       "tp1_hit": false,
-      "tp2": "3563.87",
+      "tp2": "3564.24",
       "tp2_hit": false,
-      "tp3": "3559.87",
+      "tp3": "3560.24",
       "tp3_hit": false,
-      "sl": "3572.37",
+      "sl": "3572.74",
+      "timeframe": "M30",
+      "created_at": "Dec 29, 06:18PM",
+      "timeline": [
+        {
+          "event": "Signal Created",
+          "time": "Dec 29, 06:18PM",
+          "pips": ""
+        }
+      ],
+      "ai_summary": "M30 price below EMA100 by 42.29, SELL structure intact.",
+      "structure_trend": "M30 price below EMA100 by 42.29, SELL structure intact.",
+      "macd": "MACD(M15) negative",
+      "rsi": "RSI(M30)=17",
+      "volatility": "ATR=8.69 (low), US active.",
+      "price_plan": "Resistance 3610 (40pts away), target toward 3552.",
+      "risk": "oversold on M30, manage position size."
+    },
+    {
+      "ticket": "#18230",
+      "symbol": "XAUUSD",
+      "order_type": "SELL LIMIT",
+      "status": "Closed",
+      "entry_matched": true,
+      "grade": "A+",
+      "total_pips": "+0.0",
+      "entry": "3569.93",
+      "tp1": "3566.93",
+      "tp1_hit": true,
+      "tp2": "3564.93",
+      "tp2_hit": false,
+      "tp3": "3560.93",
+      "tp3_hit": false,
+      "sl": "3569.93",
       "timeframe": "M30",
       "created_at": "Dec 29, 06:13PM",
       "timeline": [
@@ -97,6 +130,21 @@
           "event": "Signal Created",
           "time": "Dec 29, 06:13PM",
           "pips": ""
+        },
+        {
+          "event": "Entry Matched",
+          "time": "Dec 29, 06:18PM",
+          "pips": ""
+        },
+        {
+          "event": "TP1 Hit (SL -> BE)",
+          "time": "Dec 29, 06:18PM",
+          "pips": ""
+        },
+        {
+          "event": "Closed at BE",
+          "time": "Dec 29, 06:18PM",
+          "pips": "0 Pips"
         }
       ],
       "ai_summary": "M30 price below EMA100 by 42.75, SELL structure intact.",
@@ -105,7 +153,106 @@
       "rsi": "RSI(M30)=16",
       "volatility": "ATR=8.64 (low), US active.",
       "price_plan": "Resistance 3609 (40pts away), target toward 3551.",
-      "risk": "oversold on M30, manage position size."
+      "risk": "oversold on M30, manage position size.",
+      "matched_at": "Dec 29, 06:18PM"
+    },
+    {
+      "ticket": "#18229",
+      "symbol": "XAUUSD",
+      "order_type": "SELL LIMIT",
+      "status": "Closed",
+      "entry_matched": true,
+      "grade": "A+",
+      "total_pips": "+0.0",
+      "entry": "3569.48",
+      "tp1": "3566.48",
+      "tp1_hit": true,
+      "tp2": "3564.48",
+      "tp2_hit": false,
+      "tp3": "3560.98",
+      "tp3_hit": false,
+      "sl": "3569.48",
+      "timeframe": "M30",
+      "created_at": "Dec 29, 06:13PM",
+      "timeline": [
+        {
+          "event": "Signal Created",
+          "time": "Dec 29, 06:13PM",
+          "pips": ""
+        },
+        {
+          "event": "Entry Matched",
+          "time": "Dec 29, 06:18PM",
+          "pips": ""
+        },
+        {
+          "event": "TP1 Hit (SL -> BE)",
+          "time": "Dec 29, 06:18PM",
+          "pips": ""
+        },
+        {
+          "event": "Closed at BE",
+          "time": "Dec 29, 06:18PM",
+          "pips": "0 Pips"
+        }
+      ],
+      "ai_summary": "M30 price below EMA100 by 42.75, SELL structure intact.",
+      "structure_trend": "M30 price below EMA100 by 42.75, SELL structure intact.",
+      "macd": "MACD(M15) negative",
+      "rsi": "RSI(M30)=16",
+      "volatility": "ATR=8.64 (low), US active.",
+      "price_plan": "Resistance 3609 (40pts away), target toward 3551.",
+      "risk": "oversold on M30, manage position size.",
+      "matched_at": "Dec 29, 06:18PM"
+    },
+    {
+      "ticket": "#18228",
+      "symbol": "XAUUSD",
+      "order_type": "SELL STOP",
+      "status": "Closed",
+      "entry_matched": true,
+      "grade": "A+",
+      "total_pips": "+0.0",
+      "entry": "3568.87",
+      "tp1": "3565.87",
+      "tp1_hit": true,
+      "tp2": "3563.87",
+      "tp2_hit": false,
+      "tp3": "3559.87",
+      "tp3_hit": false,
+      "sl": "3568.87",
+      "timeframe": "M30",
+      "created_at": "Dec 29, 06:13PM",
+      "timeline": [
+        {
+          "event": "Signal Created",
+          "time": "Dec 29, 06:13PM",
+          "pips": ""
+        },
+        {
+          "event": "Entry Matched",
+          "time": "Dec 29, 06:18PM",
+          "pips": ""
+        },
+        {
+          "event": "TP1 Hit (SL -> BE)",
+          "time": "Dec 29, 06:18PM",
+          "pips": ""
+        },
+        {
+          "event": "Closed at BE",
+          "time": "Dec 29, 06:18PM",
+          "pips": "0 Pips"
+        }
+      ],
+      "ai_summary": "M30 price below EMA100 by 42.75, SELL structure intact.",
+      "structure_trend": "M30 price below EMA100 by 42.75, SELL structure intact.",
+      "macd": "MACD(M15) negative",
+      "rsi": "RSI(M30)=16",
+      "volatility": "ATR=8.64 (low), US active.",
+      "price_plan": "Resistance 3609 (40pts away), target toward 3551.",
+      "risk": "oversold on M30, manage position size.",
+      "matched_at": "Dec 29, 06:18PM"
     },
     {
       "ticket": "#18227",
@@ -199,7 +346,7 @@
       "ticket": "#18225",
       "symbol": "XAUUSD",
       "order_type": "SELL STOP",
-      "status": "Active",
+      "status": "Cancelled",
       "entry_matched": false,
       "grade": "A+",
       "total_pips": "+0.0",
@@ -217,6 +364,11 @@
         {
           "event": "Signal Created",
           "time": "Dec 29, 06:08PM",
+          "pips": ""
+        },
+        {
+          "event": "Cancelled",
+          "time": "Dec 29, 06:18PM",
           "pips": ""
         }
       ],
@@ -7211,152 +7363,6 @@
       "price_plan": "Resistance 3643 (40pts away), target toward 3585.",
       "risk": "oversold on M30, manage position size.",
       "matched_at": "Dec 29, 02:38PM"
-    },
-    {
-      "ticket": "#18083",
-      "symbol": "XAUUSD",
-      "order_type": "SELL LIMIT",
-      "status": "Cancelled",
-      "entry_matched": false,
-      "grade": "A+",
-      "total_pips": "+0.0",
-      "entry": "3605.27",
-      "tp1": "3602.27",
-      "tp1_hit": false,
-      "tp2": "3600.27",
-      "tp2_hit": false,
-      "tp3": "3596.27",
-      "tp3_hit": false,
-      "sl": "3609.27",
-      "timeframe": "M30",
-      "created_at": "Dec 29, 02:28PM",
-      "timeline": [
-        {
-          "event": "Signal Created",
-          "time": "Dec 29, 02:28PM",
-          "pips": ""
-        },
-        {
-          "event": "Cancelled",
-          "time": "Dec 29, 02:38PM",
-          "pips": ""
-        }
-      ],
-      "ai_summary": "M30 price below EMA100 by 13.65, SELL structure intact.",
-      "structure_trend": "M30 price below EMA100 by 13.65, SELL structure intact.",
-      "macd": "MACD(M15) negative",
-      "rsi": "RSI(M30)=25",
-      "volatility": "ATR=8.71 (low), US + London active.",
-      "price_plan": "Resistance 3644 (40pts away), target toward 3586.",
-      "risk": "oversold on M30, manage position size."
-    },
-    {
-      "ticket": "#18082",
-      "symbol": "XAUUSD",
-      "order_type": "SELL LIMIT",
-      "status": "Completed",
-      "entry_matched": true,
-      "grade": "A+",
-      "total_pips": "+85.0",
-      "entry": "3604.82",
-      "tp1": "3601.82",
-      "tp1_hit": true,
-      "tp2": "3599.82",
-      "tp2_hit": true,
-      "tp3": "3596.32",
-      "tp3_hit": true,
-      "sl": "3604.82",
-      "timeframe": "M30",
-      "created_at": "Dec 29, 02:28PM",
-      "timeline": [
-        {
-          "event": "Signal Created",
-          "time": "Dec 29, 02:28PM",
-          "pips": ""
-        },
-        {
-          "event": "Entry Matched",
-          "time": "Dec 29, 02:38PM",
-          "pips": ""
-        },
-        {
-          "event": "TP1 Hit (SL -> BE)",
-          "time": "Dec 29, 02:38PM",
-          "pips": ""
-        },
-        {
-          "event": "TP2 Hit",
-          "time": "Dec 29, 02:38PM",
-          "pips": ""
-        },
-        {
-          "event": "TP3 Hit",
-          "time": "Dec 29, 02:38PM",
-          "pips": "+85 Pips"
-        }
-      ],
-      "ai_summary": "M30 price below EMA100 by 13.65, SELL structure intact.",
-      "structure_trend": "M30 price below EMA100 by 13.65, SELL structure intact.",
-      "macd": "MACD(M15) negative",
-      "rsi": "RSI(M30)=25",
-      "volatility": "ATR=8.71 (low), US + London active.",
-      "price_plan": "Resistance 3644 (40pts away), target toward 3586.",
-      "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 02:38PM"
-    },
-    {
-      "ticket": "#18081",
-      "symbol": "XAUUSD",
-      "order_type": "SELL STOP",
-      "status": "Completed",
-      "entry_matched": true,
-      "grade": "A+",
-      "total_pips": "+90.0",
-      "entry": "3603.93",
-      "tp1": "3600.93",
-      "tp1_hit": true,
-      "tp2": "3598.93",
-      "tp2_hit": true,
-      "tp3": "3594.93",
-      "tp3_hit": true,
-      "sl": "3603.93",
-      "timeframe": "M30",
-      "created_at": "Dec 29, 02:28PM",
-      "timeline": [
-        {
-          "event": "Signal Created",
-          "time": "Dec 29, 02:28PM",
-          "pips": ""
-        },
-        {
-          "event": "Entry Matched",
-          "time": "Dec 29, 02:33PM",
-          "pips": ""
-        },
-        {
-          "event": "TP1 Hit (SL -> BE)",
-          "time": "Dec 29, 02:33PM",
-          "pips": ""
-        },
-        {
-          "event": "TP2 Hit",
-          "time": "Dec 29, 02:33PM",
-          "pips": ""
-        },
-        {
-          "event": "TP3 Hit",
-          "time": "Dec 29, 02:33PM",
-          "pips": "+90 Pips"
-        }
-      ],
-      "ai_summary": "M30 price below EMA100 by 13.65, SELL structure intact.",
-      "structure_trend": "M30 price below EMA100 by 13.65, SELL structure intact.",
-      "macd": "MACD(M15) negative",
-      "rsi": "RSI(M30)=25",
-      "volatility": "ATR=8.71 (low), US + London active.",
-      "price_plan": "Resistance 3644 (40pts away), target toward 3586.",
-      "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 02:33PM"
     }
   ],
   "timezone": "Africa/Lagos (WAT, UTC+1)"
