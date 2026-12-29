@@ -1,18 +1,84 @@
 {
   "app_name": "DILIGENT GOLD MINE",
-  "last_updated": "2026-12-29T02:14:37.935413+01:00",
+  "last_updated": "2026-12-29T03:50:22.533753+01:00",
   "performance_overview": {
-    "total_signals": 46,
+    "total_signals": 78,
     "win_rate": "54.3%",
     "total_pips": "+404.9",
     "profitable_days": "1/1"
   },
   "signals": [
     {
+      "ticket": "#17920",
+      "symbol": "XAUUSD",
+      "order_type": "SELL STOP",
+      "status": "Active",
+      "entry_matched": false,
+      "grade": "A-",
+      "total_pips": "+0.0",
+      "entry": "3617.60",
+      "tp1": "3614.60",
+      "tp1_hit": false,
+      "tp2": "3612.60",
+      "tp2_hit": false,
+      "tp3": "3608.60",
+      "tp3_hit": false,
+      "sl": "3621.10",
+      "timeframe": "M30",
+      "created_at": "Dec 29, 03:50AM",
+      "timeline": [
+        {
+          "event": "Signal Created",
+          "time": "Dec 29, 03:50AM",
+          "pips": ""
+        }
+      ],
+      "ai_summary": "M30 price below EMA100 by 0.51, SELL structure intact.",
+      "structure_trend": "M30 price below EMA100 by 0.51, SELL structure intact.",
+      "macd": "MACD(M1) positive",
+      "rsi": "RSI(M30)=47",
+      "volatility": "ATR=7.26 (low), off-session active.",
+      "price_plan": "Resistance 3658 (40pts away), target toward 3600.",
+      "risk": "Stoch=60 neutral on M30, manage position size."
+    },
+    {
+      "ticket": "#17919",
+      "symbol": "XAUUSD",
+      "order_type": "SELL LIMIT",
+      "status": "Active",
+      "entry_matched": false,
+      "grade": "A-",
+      "total_pips": "+0.0",
+      "entry": "3618.05",
+      "tp1": "3615.05",
+      "tp1_hit": false,
+      "tp2": "3613.05",
+      "tp2_hit": false,
+      "tp3": "3609.55",
+      "tp3_hit": false,
+      "sl": "3622.05",
+      "timeframe": "M30",
+      "created_at": "Dec 29, 03:50AM",
+      "timeline": [
+        {
+          "event": "Signal Created",
+          "time": "Dec 29, 03:50AM",
+          "pips": ""
+        }
+      ],
+      "ai_summary": "M30 price below EMA100 by 0.51, SELL structure intact.",
+      "structure_trend": "M30 price below EMA100 by 0.51, SELL structure intact.",
+      "macd": "MACD(M1) positive",
+      "rsi": "RSI(M30)=47",
+      "volatility": "ATR=7.26 (low), off-session active.",
+      "price_plan": "Resistance 3658 (40pts away), target toward 3600.",
+      "risk": "Stoch=60 neutral on M30, manage position size."
+    },
+    {
       "ticket": "#17918",
       "symbol": "XAUUSD",
       "order_type": "BUY STOP",
-      "status": "Active",
+      "status": "Cancelled",
       "grade": "A",
       "total_pips": "+0.0",
       "entry": "3624.45",
@@ -32,6 +98,11 @@
           "event": "Signal Created",
           "time": "Dec 29, 02:14AM",
           "pips": ""
+        },
+        {
+          "event": "Cancelled",
+          "time": "Dec 29, 03:50AM",
+          "pips": ""
         }
       ],
       "ai_summary": "M30 price above EMA100 by 8.41. BUY structure intact.",
@@ -46,7 +117,7 @@
       "ticket": "#17917",
       "symbol": "XAUUSD",
       "order_type": "BUY LIMIT",
-      "status": "Active",
+      "status": "Cancelled",
       "grade": "A",
       "total_pips": "+0.0",
       "entry": "3623.55",
@@ -66,6 +137,11 @@
           "event": "Signal Created",
           "time": "Dec 29, 02:12AM",
           "pips": ""
+        },
+        {
+          "event": "Cancelled",
+          "time": "Dec 29, 03:50AM",
+          "pips": ""
         }
       ],
       "ai_summary": "M30 price above EMA100 by 8.41. BUY structure intact.",
@@ -80,7 +156,7 @@
       "ticket": "#17916",
       "symbol": "XAUUSD",
       "order_type": "BUY STOP",
-      "status": "Active",
+      "status": "Cancelled",
       "grade": "A",
       "total_pips": "+0.0",
       "entry": "3624.05",
@@ -99,6 +175,11 @@
         {
           "event": "Signal Created",
           "time": "Dec 29, 02:10AM",
+          "pips": ""
+        },
+        {
+          "event": "Cancelled",
+          "time": "Dec 29, 03:50AM",
           "pips": ""
         }
       ],
