@@ -7,6 +7,7 @@ import urllib.request
 
 WAT = ZoneInfo("Africa/Lagos")
 SIGNALS_FILE = "signals.json"
+HISTORY_STATUSES = ("Completed", "Closed", "SL Hit", "Exited", "Cancelled")
 
 def fetch_gold_candles(interval="1m", range_str="1d"):
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/GC=F?interval={interval}&range={range_str}"
@@ -105,7 +106,7 @@ def load_db():
             "total_signals": 0,
             "win_rate": "0.0%",
             "total_pips": "+0.0",
-            "profitable_days": "1/1",
+            "profitable_days": "0/0",
         },
         "signals": [],
     }
@@ -125,7 +126,6 @@ def main():
         lows_1m = [3619.00]
 
     current_price = round(closes_1m[-1], 2)
-    # Check wider 30-candle window so price touches between GitHub cron delays are never missed
     recent_high = round(max(highs_1m[-30:]), 2) if len(highs_1m) >= 30 else round(max(highs_1m), 2)
     recent_low = round(min(lows_1m[-30:]), 2) if len(lows_1m) >= 30 else round(min(lows_1m), 2)
 
@@ -160,7 +160,6 @@ def main():
         tp3 = float(sig["tp3"])
         sl = float(sig["sl"])
 
-        # Fallback to first timeline timestamp if created_at is missing or unparsed
         raw_created = sig.get("created_at") or (sig["timeline"][0]["time"] if sig.get("timeline") else fmt_wat(now_wat))
         created_dt = parse_wat(raw_created, now_wat)
         age_mins = (now_wat - created_dt).total_seconds() / 60.0
@@ -261,7 +260,7 @@ def main():
                     sig["timeline"].append({"event": "Exit", "time": fmt_wat(now_wat), "pips": f"{sign_str}{int(round(exit_pips))} Pips"})
                     continue
 
-    # 2. Always spawn fresh multi-timeframe setups (up to 8 concurrent live signals)
+    # 2. Spawn fresh multi-timeframe setups (up to 8 concurrent live signals)
     active_count = sum(1 for s in signals if s.get("status") in ("Active", "Running"))
     next_ticket_num = 17925
     for s in signals:
@@ -289,7 +288,6 @@ def main():
     stoch_state = "overbought" if stoch_m30 > 80 else ("oversold" if stoch_m30 < 20 else f"Stoch={stoch_m30} neutral")
     risk_text = f"{stoch_state} on M30, manage position size."
 
-    # Generate 3 staggered setups per cycle (1 immediate breakout + 2 pullback/continuation levels)
     jitter = round(random.uniform(0.05, 0.25), 2)
     setups = [
         ("BUY STOP" if is_bullish else "SELL STOP", round(0.15 + jitter, 2), 9.00, 3.50),
@@ -361,20 +359,34 @@ def main():
 
     signals = signals[:150]
 
-    tracked_all = [s for s in signals if s.get("status") in ("Completed", "SL Hit", "Exited")]
-    wins_all = [s for s in tracked_all if s.get("status") == "Completed"]
+    history_all = [s for s in signals if s.get("status") in HISTORY_STATUSES]
+    tracked_all = [s for s in history_all if s.get("status") in ("Completed", "Closed", "SL Hit", "Exited")]
+    wins_all = [
+        s for s in tracked_all
+        if s.get("status") in ("Completed", "Closed")
+        or (s.get("status") == "Exited" and float(str(s.get("total_pips", "0")).replace("+", "")) > 0)
+    ]
     win_rate_pct = (len(wins_all) / len(tracked_all) * 100.0) if tracked_all else 0.0
     total_pips_all = sum(
         float(str(s.get("total_pips", "0")).replace("+", "")) for s in tracked_all
     )
 
+    daily_pips = {}
+    for s in tracked_all:
+        day_key = str(s.get("created_at", "")).split(",")[0].strip()
+        if day_key:
+            val = float(str(s.get("total_pips", "0")).replace("+", ""))
+            daily_pips[day_key] = daily_pips.get(day_key, 0.0) + val
+    prof_days = sum(1 for v in daily_pips.values() if v > 0)
+    tot_days = max(len(daily_pips), 1)
+
     db["app_name"] = "DILIGENT GOLD MINE"
     db["last_updated"] = now_wat.isoformat()
     db["performance_overview"] = {
-        "total_signals": len(signals),
+        "total_signals": len(history_all),
         "win_rate": f"{win_rate_pct:.1f}%",
         "total_pips": f"{'+' if total_pips_all >= 0 else ''}{total_pips_all:.1f}",
-        "profitable_days": "1/1",
+        "profitable_days": f"{prof_days}/{tot_days}",
     }
     db["signals"] = signals
 
