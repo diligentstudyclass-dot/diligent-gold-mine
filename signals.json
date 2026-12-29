@@ -1,10 +1,10 @@
 {
   "app_name": "DILIGENT GOLD MINE",
-  "last_updated": "2026-12-30T00:43:08.801533+01:00",
+  "last_updated": "2026-12-30T00:48:07.209723+01:00",
   "performance_overview": {
-    "total_signals": 147,
-    "win_rate": "54.5%",
-    "total_pips": "-1749.6",
+    "total_signals": 148,
+    "win_rate": "54.9%",
+    "total_pips": "-1663.6",
     "profitable_days": "1/2"
   },
   "signals": [
@@ -171,17 +171,17 @@
       "ticket": "#18416",
       "symbol": "XAUUSD",
       "order_type": "SELL LIMIT",
-      "status": "Running",
+      "status": "Completed",
       "entry_matched": true,
       "grade": "A",
-      "total_pips": "+30.0",
+      "total_pips": "+86.0",
       "entry": "3558.20",
       "tp1": "3555.20",
       "tp1_hit": true,
       "tp2": "3553.20",
-      "tp2_hit": false,
+      "tp2_hit": true,
       "tp3": "3549.60",
-      "tp3_hit": false,
+      "tp3_hit": true,
       "sl": "3558.20",
       "timeframe": "M15",
       "created_at": "Dec 30, 12:17AM",
@@ -200,6 +200,16 @@
           "event": "TP1 Hit",
           "time": "Dec 30, 12:23AM",
           "pips": "+30 Pips"
+        },
+        {
+          "event": "TP2 Hit",
+          "time": "Dec 30, 12:48AM",
+          "pips": "+50 Pips"
+        },
+        {
+          "event": "TP3 Hit",
+          "time": "Dec 30, 12:48AM",
+          "pips": "+86 Pips"
         }
       ],
       "ai_summary": "M15 price below EMA100 by 32.47, SELL structure intact.",
@@ -6909,5 +6919,5 @@
     }
   ],
   "timezone": "Africa/Lagos (WAT, UTC+1)",
-  "live_price": 3554.5
+  "live_price": 3540.82
 }
