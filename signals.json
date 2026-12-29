@@ -1,10 +1,10 @@
 {
   "app_name": "DILIGENT GOLD MINE",
-  "last_updated": "2026-12-29T23:53:08.058053+01:00",
+  "last_updated": "2026-12-29T23:58:08.726044+01:00",
   "performance_overview": {
-    "total_signals": 142,
-    "win_rate": "51.4%",
-    "total_pips": "-2044.7",
+    "total_signals": 145,
+    "win_rate": "51.8%",
+    "total_pips": "-2033.8",
     "profitable_days": "0/1"
   },
   "signals": [
@@ -207,10 +207,10 @@
       "ticket": "#18409",
       "symbol": "XAUUSD",
       "order_type": "SELL LIMIT",
-      "status": "Running",
+      "status": "Exited",
       "entry_matched": true,
       "grade": "A+",
-      "total_pips": "+0.0",
+      "total_pips": "+9.4",
       "entry": "3557.14",
       "tp1": "3554.14",
       "tp1_hit": false,
@@ -231,6 +231,11 @@
           "event": "Entry Matched",
           "time": "Dec 29, 11:33PM",
           "pips": ""
+        },
+        {
+          "event": "Exit",
+          "time": "Dec 29, 11:58PM",
+          "pips": "+9 Pips"
         }
       ],
       "ai_summary": "M30 price below EMA100 by 46.43, SELL structure intact.",
@@ -246,10 +251,10 @@
       "ticket": "#18408",
       "symbol": "XAUUSD",
       "order_type": "SELL LIMIT",
-      "status": "Running",
+      "status": "Exited",
       "entry_matched": true,
       "grade": "A+",
-      "total_pips": "+0.0",
+      "total_pips": "+4.9",
       "entry": "3556.69",
       "tp1": "3553.69",
       "tp1_hit": false,
@@ -270,6 +275,11 @@
           "event": "Entry Matched",
           "time": "Dec 29, 11:33PM",
           "pips": ""
+        },
+        {
+          "event": "Exit",
+          "time": "Dec 29, 11:58PM",
+          "pips": "+5 Pips"
         }
       ],
       "ai_summary": "M30 price below EMA100 by 46.43, SELL structure intact.",
@@ -285,10 +295,10 @@
       "ticket": "#18407",
       "symbol": "XAUUSD",
       "order_type": "SELL STOP",
-      "status": "Running",
+      "status": "Exited",
       "entry_matched": true,
       "grade": "A+",
-      "total_pips": "+0.0",
+      "total_pips": "-3.4",
       "entry": "3555.86",
       "tp1": "3552.86",
       "tp1_hit": false,
@@ -309,6 +319,11 @@
           "event": "Entry Matched",
           "time": "Dec 29, 11:33PM",
           "pips": ""
+        },
+        {
+          "event": "Exit",
+          "time": "Dec 29, 11:58PM",
+          "pips": "-3 Pips"
         }
       ],
       "ai_summary": "M30 price below EMA100 by 46.43, SELL structure intact.",
