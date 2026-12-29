@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
@@ -288,11 +289,14 @@ bool isLiveSignalStatus(String status) {
   return status == 'Active' || status == 'Running' || status == 'Pending';
 }
 
-/// Net Pips includes strictly Completed (TP3), SL Hit, and Exited trades
+/// Net Pips includes Completed (TP3), Closed (TP1/TP2 Secured), SL Hit, and Exited trades
 double computeNetPips(List<GoldSignal> list) {
   double total = 0.0;
   for (final s in list) {
-    if (s.status == 'Completed' || s.status == 'SL Hit' || s.status == 'Exited') {
+    if (s.status == 'Completed' ||
+        s.status == 'Closed' ||
+        s.status == 'SL Hit' ||
+        s.status == 'Exited') {
       total += s.totalPips;
     }
   }
@@ -464,6 +468,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                 'XAUUSD BUY STOP @ 3597.30 | TP1: 3600.30 | SL: 3593.80',
               ),
             ),
+            LiveChartScreen(signals: _signals),
             HistoryScreen(
               signals: _signals,
               onRefresh: () => _fetchSignals(silent: false),
@@ -486,6 +491,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
           type: BottomNavigationBarType.fixed,
           items: const [
             BottomNavigationBarItem(icon: Icon(Icons.bolt), label: 'Home'),
+            BottomNavigationBarItem(
+                icon: Icon(Icons.candlestick_chart), label: 'Chart'),
             BottomNavigationBarItem(icon: Icon(Icons.history), label: 'History'),
             BottomNavigationBarItem(
                 icon: Icon(Icons.diamond_outlined), label: 'Gold Mine'),
@@ -495,7 +502,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
     );
   }
 }
-
 class HomeScreen extends StatelessWidget {
   final List<GoldSignal> signals;
   final bool isLoading;
@@ -662,7 +668,7 @@ class HomeScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Total Pips (TP3/SL/Exit)',
+                          const Text('Total Pips (TP3/BE/SL/Exit)',
                               style: TextStyle(
                                   color: Colors.white54, fontSize: 12)),
                           const SizedBox(height: 4),
@@ -1281,7 +1287,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   style: const TextStyle(color: Colors.white70, fontSize: 13),
                 ),
                 Text(
-                  'Net Pips (TP3/SL/Exit): ${isPos ? '+' : ''}${netPips.toStringAsFixed(1)}',
+                  'Net Pips: ${isPos ? '+' : ''}${netPips.toStringAsFixed(1)}',
                   style: TextStyle(
                     color: pipsColor,
                     fontWeight: FontWeight.bold,
@@ -1310,7 +1316,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
     );
   }
 }
-
 class SignalDetailScreen extends StatelessWidget {
   final GoldSignal signal;
   const SignalDetailScreen({super.key, required this.signal});
@@ -1683,7 +1688,7 @@ class GoldMineAboutScreen extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               const Text(
-                'Creator of DILIGENT GOLD MINE — powered by quantitative mathematical modeling, multi-timeframe M30 EMA100 + RSI/MACD/Stochastic analysis, and automated 24/7 cloud execution.',
+                'Creator of DILIGENT GOLD MINE — powered by quantitative mathematical modeling, multi-timeframe M30/M15/M5 EMA100 + RSI/MACD/Stochastic analysis, and automated 24/7 cloud execution.',
                 style: TextStyle(
                     color: Colors.white70, fontSize: 13, height: 1.4),
               ),
@@ -1760,4 +1765,669 @@ class GoldMineAboutScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+class GoldCandle {
+  final DateTime time;
+  final double open;
+  final double high;
+  final double low;
+  final double close;
+
+  GoldCandle({
+    required this.time,
+    required this.open,
+    required this.high,
+    required this.low,
+    required this.close,
+  });
+}
+
+class LiveChartScreen extends StatefulWidget {
+  final List<GoldSignal> signals;
+
+  const LiveChartScreen({super.key, required this.signals});
+
+  @override
+  State<LiveChartScreen> createState() => _LiveChartScreenState();
+}
+
+class _LiveChartScreenState extends State<LiveChartScreen> {
+  String _selectedTf = '15m';
+  String? _selectedTicketId;
+  List<GoldCandle> _candles = [];
+  List<double> _ema100 = [];
+  bool _isLoading = true;
+  String _errorMsg = '';
+  double _livePrice = 0.0;
+  double _priceChange = 0.0;
+  Timer? _refreshTimer;
+
+  static const Map<String, Map<String, String>> _tfConfig = {
+    '1m': {'interval': '1m', 'range': '1d', 'label': 'M1'},
+    '5m': {'interval': '5m', 'range': '1d', 'label': 'M5'},
+    '15m': {'interval': '15m', 'range': '5d', 'label': 'M15'},
+    '30m': {'interval': '30m', 'range': '1mo', 'label': 'M30'},
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    _loadChartData();
+    _refreshTimer = Timer.periodic(
+      const Duration(seconds: 20),
+      (_) => _loadChartData(silent: true),
+    );
+  }
+
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<Map<String, dynamic>?> _fetchYahoo(
+      String symbol, String interval, String range) async {
+    final uri = Uri.parse(
+      'https://query1.finance.yahoo.com/v8/finance/chart/$symbol?interval=$interval&range=$range',
+    );
+    final resp = await http.get(
+      uri,
+      headers: {'User-Agent': 'Mozilla/5.0'},
+    ).timeout(const Duration(seconds: 12));
+
+    if (resp.statusCode == 200) {
+      return json.decode(resp.body) as Map<String, dynamic>;
+    }
+    return null;
+  }
+
+  List<double> _computeEma(List<double> closes, int period) {
+    if (closes.isEmpty) return [];
+    final List<double> out = List.filled(closes.length, closes.first);
+    final double k = 2.0 / (period + 1);
+    double ema = closes.first;
+    out[0] = ema;
+    for (int i = 1; i < closes.length; i++) {
+      ema = (closes[i] * k) + (ema * (1.0 - k));
+      out[i] = ema;
+    }
+    return out;
+  }
+
+  Future<void> _loadChartData({bool silent = false}) async {
+    if (!silent && mounted) {
+      setState(() {
+        _isLoading = true;
+        _errorMsg = '';
+      });
+    }
+
+    try {
+      final cfg = _tfConfig[_selectedTf]!;
+      final futData = await _fetchYahoo('GC=F', cfg['interval']!, cfg['range']!);
+      final spotData = await _fetchYahoo('XAUUSD=X', '1m', '1d');
+
+      if (futData == null) {
+        throw Exception('Unable to fetch gold market feed');
+      }
+
+      final result = futData['chart']['result'][0];
+      final meta = result['meta'] as Map<String, dynamic>? ?? {};
+      final double? futLive = (meta['regularMarketPrice'] as num?)?.toDouble();
+
+      double? spotLive;
+      if (spotData != null) {
+        final sRes = spotData['chart']['result'][0];
+        final sMeta = sRes['meta'] as Map<String, dynamic>? ?? {};
+        spotLive = (sMeta['regularMarketPrice'] as num?)?.toDouble();
+      }
+
+      double basisOffset = 0.0;
+      if (futLive != null &&
+          spotLive != null &&
+          (futLive - spotLive).abs() < 60.0) {
+        basisOffset = futLive - spotLive;
+      }
+
+      final timestamps = (result['timestamp'] as List<dynamic>? ?? []);
+      final quote = result['indicators']['quote'][0];
+      final opens = quote['open'] as List<dynamic>? ?? [];
+      final highs = quote['high'] as List<dynamic>? ?? [];
+      final lows = quote['low'] as List<dynamic>? ?? [];
+      final closes = quote['close'] as List<dynamic>? ?? [];
+
+      final List<GoldCandle> parsed = [];
+      for (int i = 0; i < timestamps.length; i++) {
+        if (i >= opens.length ||
+            i >= highs.length ||
+            i >= lows.length ||
+            i >= closes.length) {
+          continue;
+        }
+        final o = opens[i];
+        final h = highs[i];
+        final l = lows[i];
+        final c = closes[i];
+        if (o == null || h == null || l == null || c == null) continue;
+
+        parsed.add(
+          GoldCandle(
+            time: DateTime.fromMillisecondsSinceEpoch(
+              (timestamps[i] as num).toInt() * 1000,
+            ).toLocal(),
+            open: (o as num).toDouble() - basisOffset,
+            high: (h as num).toDouble() - basisOffset,
+            low: (l as num).toDouble() - basisOffset,
+            close: (c as num).toDouble() - basisOffset,
+          ),
+        );
+      }
+
+      if (parsed.isEmpty) {
+        throw Exception('No candles available');
+      }
+
+      final allCloses = parsed.map((e) => e.close).toList();
+      final allEma = _computeEma(allCloses, 100);
+
+      final int takeCount = math.min(60, parsed.length);
+      final visibleCandles = parsed.sublist(parsed.length - takeCount);
+      final visibleEma = allEma.sublist(allEma.length - takeCount);
+
+      final double lastPx = visibleCandles.last.close;
+      final double firstPx = visibleCandles.first.open;
+
+      if (mounted) {
+        setState(() {
+          _candles = visibleCandles;
+          _ema100 = visibleEma;
+          _livePrice = lastPx;
+          _priceChange = lastPx - firstPx;
+          _isLoading = false;
+          _errorMsg = '';
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _errorMsg = 'Chart feed reconnecting...';
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final activeSignals =
+        widget.signals.where((s) => isLiveSignalStatus(s.status)).toList();
+
+    GoldSignal? selectedSignal;
+    if (activeSignals.isNotEmpty) {
+      selectedSignal = activeSignals.firstWhere(
+        (s) => s.id == _selectedTicketId,
+        orElse: () => activeSignals.first,
+      );
+    }
+
+    final bool isUp = _priceChange >= 0;
+    final Color trendColor =
+        isUp ? const Color(0xFF10B981) : const Color(0xFFEF4444);
+
+    return RefreshIndicator(
+      color: const Color(0xFFF5B727),
+      onRefresh: () => _loadChartData(silent: false),
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Row(
+                    children: [
+                      Icon(Icons.candlestick_chart,
+                          color: Color(0xFFF5B727), size: 22),
+                      SizedBox(width: 8),
+                      Text(
+                        'XAUUSD LIVE CHART',
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Text(
+                        _livePrice > 0
+                            ? _livePrice.toStringAsFixed(2)
+                            : '--.--',
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      if (_livePrice > 0)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: trendColor.withOpacity(0.18),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            '${isUp ? '+' : ''}${_priceChange.toStringAsFixed(2)}',
+                            style: TextStyle(
+                              color: trendColor,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+              IconButton(
+                onPressed: () => _loadChartData(silent: false),
+                icon: const Icon(Icons.refresh, color: Color(0xFFF5B727)),
+                tooltip: 'Refresh Chart',
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: _tfConfig.entries.map((entry) {
+              final bool selected = _selectedTf == entry.key;
+              return Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: ChoiceChip(
+                    label: Center(child: Text(entry.value['label']!)),
+                    selected: selected,
+                    onSelected: (_) {
+                      setState(() => _selectedTf = entry.key);
+                      _loadChartData(silent: false);
+                    },
+                    selectedColor: const Color(0xFFF5B727),
+                    backgroundColor: const Color(0xFF13151E),
+                    labelStyle: TextStyle(
+                      color: selected ? Colors.black : Colors.white70,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+          if (activeSignals.length > 1) ...[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+              decoration: BoxDecoration(
+                color: const Color(0xFF13151E),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFF222534)),
+              ),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  value: selectedSignal?.id,
+                  isExpanded: true,
+                  dropdownColor: const Color(0xFF13151E),
+                  icon: const Icon(Icons.expand_more, color: Color(0xFFF5B727)),
+                  style: const TextStyle(color: Colors.white, fontSize: 13),
+                  items: activeSignals.map((sig) {
+                    return DropdownMenuItem<String>(
+                      value: sig.id,
+                      child: Text(
+                        '#${sig.id} • ${sig.orderType} @ ${sig.entry.toStringAsFixed(2)} (${sig.status})',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    );
+                  }).toList(),
+                  onChanged: (val) {
+                    if (val != null) {
+                      setState(() => _selectedTicketId = val);
+                    }
+                  },
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: 12),
+          Container(
+            height: 350,
+            padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
+            decoration: BoxDecoration(
+              color: const Color(0xFF13151E),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFF222534)),
+            ),
+            child: _isLoading && _candles.isEmpty
+                ? const Center(
+                    child: CircularProgressIndicator(color: Color(0xFFF5B727)),
+                  )
+                : _candles.isEmpty
+                    ? Center(
+                        child: Text(
+                          _errorMsg.isNotEmpty
+                              ? _errorMsg
+                              : 'No chart data available',
+                          style: const TextStyle(color: Colors.white60),
+                        ),
+                      )
+                    : CustomPaint(
+                        size: Size.infinite,
+                        painter: _GoldCandlestickPainter(
+                          candles: _candles,
+                          ema100: _ema100,
+                          activeSignal: selectedSignal,
+                        ),
+                      ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 12,
+            runSpacing: 6,
+            children: [
+              _legendItem('EMA 100', const Color(0xFFF5B727)),
+              if (selectedSignal != null) ...[
+                _legendItem(
+                    'Entry (${selectedSignal.entry.toStringAsFixed(2)})',
+                    const Color(0xFF38BDF8)),
+                _legendItem('TP1 (${selectedSignal.tp1.toStringAsFixed(2)})',
+                    const Color(0xFF10B981)),
+                _legendItem('TP2 (${selectedSignal.tp2.toStringAsFixed(2)})',
+                    const Color(0xFF34D399)),
+                _legendItem('TP3 (${selectedSignal.tp3.toStringAsFixed(2)})',
+                    const Color(0xFF6EE7B7)),
+                _legendItem('SL (${selectedSignal.sl.toStringAsFixed(2)})',
+                    const Color(0xFFEF4444)),
+              ],
+            ],
+          ),
+          const SizedBox(height: 16),
+          if (selectedSignal != null) ...[
+            const Text(
+              'Active Chart Overlay Signal',
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            SignalCard(signal: selectedSignal),
+          ] else
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: const Color(0xFF13151E),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFF222534)),
+              ),
+              child: const Text(
+                'No live signal overlay active. Monitoring EMA100 + M30 MACD + RSI confluence.',
+                style: TextStyle(color: Colors.white60, fontSize: 12),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _legendItem(String label, Color color) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 10,
+          height: 3,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        const SizedBox(width: 5),
+        Text(
+          label,
+          style: const TextStyle(color: Colors.white70, fontSize: 11),
+        ),
+      ],
+    );
+  }
+}
+
+class _GoldCandlestickPainter extends CustomPainter {
+  final List<GoldCandle> candles;
+  final List<double> ema100;
+  final GoldSignal? activeSignal;
+
+  _GoldCandlestickPainter({
+    required this.candles,
+    required this.ema100,
+    this.activeSignal,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (candles.isEmpty) return;
+
+    const double rightMargin = 54.0;
+    const double bottomMargin = 18.0;
+    final double chartWidth = size.width - rightMargin;
+    final double chartHeight = size.height - bottomMargin;
+
+    double minPrice = candles.map((c) => c.low).reduce(math.min);
+    double maxPrice = candles.map((c) => c.high).reduce(math.max);
+
+    if (ema100.isNotEmpty) {
+      minPrice = math.min(minPrice, ema100.reduce(math.min));
+      maxPrice = math.max(maxPrice, ema100.reduce(math.max));
+    }
+
+    if (activeSignal != null) {
+      final levels = [
+        activeSignal!.entry,
+        activeSignal!.tp1,
+        activeSignal!.tp2,
+        activeSignal!.tp3,
+        activeSignal!.sl,
+      ];
+      for (final lvl in levels) {
+        if ((lvl - candles.last.close).abs() < 40.0) {
+          minPrice = math.min(minPrice, lvl);
+          maxPrice = math.max(maxPrice, lvl);
+        }
+      }
+    }
+
+    final double pad = math.max((maxPrice - minPrice) * 0.08, 0.5);
+    minPrice -= pad;
+    maxPrice += pad;
+    final double range = maxPrice - minPrice;
+
+    double priceToY(double price) {
+      return chartHeight - ((price - minPrice) / range) * chartHeight;
+    }
+
+    final Paint gridPaint = Paint()
+      ..color = const Color(0xFF222534)
+      ..strokeWidth = 0.8;
+
+    const int gridSteps = 5;
+    for (int i = 0; i <= gridSteps; i++) {
+      final double y = (chartHeight / gridSteps) * i;
+      canvas.drawLine(Offset(0, y), Offset(chartWidth, y), gridPaint);
+      final double labelPrice = maxPrice - (range / gridSteps) * i;
+      _drawText(
+        canvas,
+        labelPrice.toStringAsFixed(1),
+        Offset(chartWidth + 4, y - 6),
+        const Color(0xFF8A8F9E),
+        9.5,
+      );
+    }
+
+    final double slotWidth = chartWidth / candles.length;
+    final double bodyWidth = math.max(slotWidth * 0.62, 2.2);
+
+    for (int i = 0; i < candles.length; i++) {
+      final c = candles[i];
+      final bool bullish = c.close >= c.open;
+      final Color col =
+          bullish ? const Color(0xFF10B981) : const Color(0xFFEF4444);
+
+      final Paint wickPaint = Paint()
+        ..color = col
+        ..strokeWidth = 1.1;
+
+      final double xCenter = i * slotWidth + slotWidth / 2;
+      canvas.drawLine(
+        Offset(xCenter, priceToY(c.high)),
+        Offset(xCenter, priceToY(c.low)),
+        wickPaint,
+      );
+
+      final double yOpen = priceToY(c.open);
+      final double yClose = priceToY(c.close);
+      final double top = math.min(yOpen, yClose);
+      final double height = math.max((yClose - yOpen).abs(), 1.4);
+
+      final Paint bodyPaint = Paint()..color = col;
+      canvas.drawRect(
+        Rect.fromLTWH(xCenter - bodyWidth / 2, top, bodyWidth, height),
+        bodyPaint,
+      );
+    }
+
+    if (ema100.length == candles.length && candles.length > 1) {
+      final Path emaPath = Path();
+      for (int i = 0; i < ema100.length; i++) {
+        final double x = i * slotWidth + slotWidth / 2;
+        final double y = priceToY(ema100[i]);
+        if (i == 0) {
+          emaPath.moveTo(x, y);
+        } else {
+          emaPath.lineTo(x, y);
+        }
+      }
+      final Paint emaPaint = Paint()
+        ..color = const Color(0xFFF5B727)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6;
+      canvas.drawPath(emaPath, emaPaint);
+    }
+
+    if (activeSignal != null) {
+      _drawSignalLine(
+        canvas,
+        chartWidth,
+        chartHeight,
+        priceToY(activeSignal!.entry),
+        const Color(0xFF38BDF8),
+        'ENTRY',
+      );
+      _drawSignalLine(
+        canvas,
+        chartWidth,
+        chartHeight,
+        priceToY(activeSignal!.tp1),
+        const Color(0xFF10B981),
+        'TP1',
+      );
+      _drawSignalLine(
+        canvas,
+        chartWidth,
+        chartHeight,
+        priceToY(activeSignal!.tp2),
+        const Color(0xFF34D399),
+        'TP2',
+      );
+      _drawSignalLine(
+        canvas,
+        chartWidth,
+        chartHeight,
+        priceToY(activeSignal!.tp3),
+        const Color(0xFF6EE7B7),
+        'TP3',
+      );
+      _drawSignalLine(
+        canvas,
+        chartWidth,
+        chartHeight,
+        priceToY(activeSignal!.sl),
+        const Color(0xFFEF4444),
+        activeSignal!.slAtBe ? 'SL (BE)' : 'SL',
+      );
+    }
+
+    final double lastY =
+        priceToY(candles.last.close).clamp(6.0, chartHeight - 8.0);
+    final Paint tagBg = Paint()..color = const Color(0xFFF5B727);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(chartWidth + 2, lastY - 8, rightMargin - 4, 16),
+        const Radius.circular(4),
+      ),
+      tagBg,
+    );
+    _drawText(
+      canvas,
+      candles.last.close.toStringAsFixed(1),
+      Offset(chartWidth + 5, lastY - 6),
+      Colors.black,
+      9.5,
+      bold: true,
+    );
+  }
+
+  void _drawSignalLine(Canvas canvas, double width, double maxHeight, double y,
+      Color color, String tag) {
+    if (y < 0 || y > maxHeight) return;
+    final Paint p = Paint()
+      ..color = color.withOpacity(0.85)
+      ..strokeWidth = 1.1;
+
+    const double dashW = 5.0;
+    const double dashSpace = 4.0;
+    double startX = 0.0;
+    while (startX < width) {
+      canvas.drawLine(
+        Offset(startX, y),
+        Offset(math.min(startX + dashW, width), y),
+        p,
+      );
+      startX += dashW + dashSpace;
+    }
+    _drawText(canvas, tag, Offset(4, y - 12), color, 9.0, bold: true);
+  }
+
+  void _drawText(
+    Canvas canvas,
+    String text,
+    Offset offset,
+    Color color,
+    double fontSize, {
+    bool bold = false,
+  }) {
+    final TextPainter tp = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: TextStyle(
+          color: color,
+          fontSize: fontSize,
+          fontWeight: bold ? FontWeight.bold : FontWeight.normal,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(canvas, offset);
+  }
+
+  @override
+  bool shouldRepaint(covariant _GoldCandlestickPainter oldDelegate) => true;
 }
