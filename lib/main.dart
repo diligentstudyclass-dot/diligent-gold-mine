@@ -167,13 +167,13 @@ class GoldSignal {
         if (ampm == 'PM' && hour < 12) hour += 12;
         if (ampm == 'AM' && hour == 12) hour = 0;
         if (mIdx != -1) {
-          parsedDate = DateTime.utc(
+          parsedDate = DateTime(
             DateTime.now().year,
             mIdx + 1,
             day,
             hour,
             minute,
-          ).toLocal();
+          );
         }
       }
     }
@@ -264,6 +264,8 @@ String relativeTimeLabel(DateTime dt, String fallback) {
 
 Color statusColor(String status) {
   switch (status) {
+    case 'Running':
+      return const Color(0xFF38BDF8);
     case 'Active':
     case 'Pending':
       return const Color(0xFF10B981);
@@ -282,13 +284,15 @@ Color statusColor(String status) {
   }
 }
 
+bool isLiveSignalStatus(String status) {
+  return status == 'Active' || status == 'Running' || status == 'Pending';
+}
+
+/// Net Pips includes strictly Completed (TP3), SL Hit, and Exited trades
 double computeNetPips(List<GoldSignal> list) {
   double total = 0.0;
   for (final s in list) {
-    if (s.status == 'Completed' ||
-        s.status == 'Closed' ||
-        s.status == 'SL Hit' ||
-        s.status == 'Exited') {
+    if (s.status == 'Completed' || s.status == 'SL Hit' || s.status == 'Exited') {
       total += s.totalPips;
     }
   }
@@ -546,9 +550,8 @@ class HomeScreen extends StatelessWidget {
     final pipsColor =
         isPositive ? const Color(0xFF10B981) : const Color(0xFFEF4444);
 
-    final activeSignals = signals
-        .where((s) => s.status == 'Active' || s.status == 'Pending')
-        .toList();
+    final activeSignals =
+        signals.where((s) => isLiveSignalStatus(s.status)).toList();
 
     return RefreshIndicator(
       color: const Color(0xFFF5B727),
@@ -1127,7 +1130,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Widget build(BuildContext context) {
     final now = DateTime.now();
     final historyOnly = widget.signals
-        .where((s) => s.status != 'Active' && s.status != 'Pending')
+        .where((s) => !isLiveSignalStatus(s.status))
         .toList();
 
     final filtered = historyOnly.where((s) {
@@ -1278,7 +1281,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   style: const TextStyle(color: Colors.white70, fontSize: 13),
                 ),
                 Text(
-                  'Net Pips: ${isPos ? '+' : ''}${netPips.toStringAsFixed(1)}',
+                  'Net Pips (TP3/SL/Exit): ${isPos ? '+' : ''}${netPips.toStringAsFixed(1)}',
                   style: TextStyle(
                     color: pipsColor,
                     fontWeight: FontWeight.bold,
