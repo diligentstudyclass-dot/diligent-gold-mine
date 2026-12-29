@@ -8,6 +8,38 @@ WAT = ZoneInfo("Africa/Lagos")
 SIGNALS_FILE = "signals.json"
 HISTORY_STATUSES = ("Completed", "Closed", "SL Hit", "Exited", "Cancelled")
 
+def fetch_live_spot_xauusd():
+    # Primary: Swissquote Institutional Real-Time Spot XAU/USD Feed (matches Exness/ECN within ~0.20 pts)
+    sq_url = "https://forex-data-feed.swissquote.com/public-quotes/bboquotes/instrument/XAU/USD"
+    try:
+        req = urllib.request.Request(sq_url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        if isinstance(data, list) and data:
+            spreads = data[0].get("spreadProfilePrices", [])
+            if spreads:
+                bid = float(spreads[0]["bid"])
+                ask = float(spreads[0]["ask"])
+                mid = round((bid + ask) / 2.0, 2)
+                if mid > 1000.0:
+                    return mid
+    except Exception:
+        pass
+
+    # Secondary Fallback: Free Gold-API Spot XAU endpoint
+    gapi_url = "https://api.gold-api.com/price/XAU"
+    try:
+        req = urllib.request.Request(gapi_url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        px = float(data.get("price", 0))
+        if px > 1000.0:
+            return round(px, 2)
+    except Exception:
+        pass
+
+    return None
+
 def fetch_yahoo_chart(symbol, interval="1m", range_str="1d"):
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?interval={interval}&range={range_str}"
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
@@ -34,14 +66,18 @@ def get_spot_calibrated_data():
     c5, h5, l5, _ = fetch_yahoo_chart("GC=F", "5m", "1d")
     c15, h15, l15, _ = fetch_yahoo_chart("GC=F", "15m", "5d")
     c30, h30, l30, _ = fetch_yahoo_chart("GC=F", "30m", "1mo")
-    _, _, _, spot_live = fetch_yahoo_chart("XAUUSD=X", "1m", "1d")
 
     if not c1:
         return None
 
+    spot_live = fetch_live_spot_xauusd()
+    if spot_live is None:
+        _, _, _, spot_live = fetch_yahoo_chart("XAUUSD=X", "1m", "1d")
+
+    ref_fut = fut_live if fut_live else c1[-1]
     basis_offset = 0.0
-    if spot_live and fut_live and abs(fut_live - spot_live) < 60.0:
-        basis_offset = fut_live - spot_live
+    if spot_live and ref_fut and abs(ref_fut - spot_live) < 80.0:
+        basis_offset = ref_fut - spot_live
 
     def shift(arr):
         return [round(x - basis_offset, 2) for x in arr]
@@ -51,6 +87,7 @@ def get_spot_calibrated_data():
         "c5": shift(c5), "h5": shift(h5), "l5": shift(l5),
         "c15": shift(c15), "h15": shift(h15), "l15": shift(l15),
         "c30": shift(c30), "h30": shift(h30), "l30": shift(l30),
+        "live_spot": round(spot_live, 2) if spot_live else round(c1[-1] - basis_offset, 2),
     }
 
 def calc_ema(values, period):
@@ -173,9 +210,9 @@ def main():
     c15, h15, l15 = market["c15"] or c1, market["h15"] or h1, market["l15"] or l1
     c30, h30, l30 = market["c30"] or c1, market["h30"] or h1, market["l30"] or l1
 
-    current_price = round(c1[-1], 2)
-    window_high = round(max(h1[-6:]), 2)
-    window_low = round(min(l1[-6:]), 2)
+    current_price = market["live_spot"]
+    window_high = round(max(max(h1[-6:]), current_price), 2)
+    window_low = round(min(min(l1[-6:]), current_price), 2)
 
     ema100_m30 = calc_ema(c30, 100)
     ema100_m15 = calc_ema(c15, 100)
@@ -192,6 +229,7 @@ def main():
     cci_m15 = calc_cci(c15, h15, l15, 20)
     atr_m15 = calc_atr(c15, h15, l15, 14)
 
+    # 1. Update lifecycle of existing Active / Running signals
     for sig in signals:
         status = sig.get("status", "")
         if status not in ("Active", "Running"):
@@ -369,6 +407,7 @@ def main():
                     )
                     continue
 
+    # 2. Check Reference App Strategy Confluence
     active_signals = [s for s in signals if s.get("status") in ("Active", "Running")]
     active_count = len(active_signals)
 
@@ -402,7 +441,7 @@ def main():
     valid_buy = is_bullish_structure and macd_m30_pos and (rsi_ref >= 52 or rsi_m30 >= 52)
     valid_sell = is_bearish_structure and (not macd_m30_pos) and (rsi_ref <= 45 or rsi_m30 <= 45)
 
-    next_ticket_num = 18225
+    next_ticket_num = 18420
     for s in signals:
         t = str(s.get("ticket", "")).replace("#", "")
         if t.isdigit() and int(t) >= next_ticket_num:
