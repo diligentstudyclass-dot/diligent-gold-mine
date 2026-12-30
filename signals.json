@@ -1,10 +1,10 @@
 {
   "app_name": "DILIGENT GOLD MINE",
-  "last_updated": "2026-12-30T11:33:07.451946+01:00",
+  "last_updated": "2026-12-30T11:38:09.055653+01:00",
   "performance_overview": {
-    "total_signals": 147,
-    "win_rate": "53.0%",
-    "total_pips": "-844.7",
+    "total_signals": 148,
+    "win_rate": "53.3%",
+    "total_pips": "-814.7",
     "profitable_days": "1/2"
   },
   "signals": [
@@ -12,8 +12,8 @@
       "ticket": "#18469",
       "symbol": "XAUUSD",
       "order_type": "SELL LIMIT",
-      "status": "Active",
-      "entry_matched": false,
+      "status": "Running",
+      "entry_matched": true,
       "grade": "A",
       "total_pips": "+0.0",
       "entry": "3549.01",
@@ -31,6 +31,11 @@
           "event": "Signal Created",
           "time": "Dec 30, 11:33AM",
           "pips": ""
+        },
+        {
+          "event": "Entry Matched",
+          "time": "Dec 30, 11:38AM",
+          "pips": ""
         }
       ],
       "ai_summary": "M15 price below EMA100 by 16.74, SELL structure intact.",
@@ -39,7 +44,8 @@
       "rsi": "RSI(M15)=39",
       "volatility": "ATR=4.30 (low), London active.",
       "price_plan": "Resistance 3573 (24pts away), target toward 3540.",
-      "risk": "Stoch oversold on M30, CCI extreme on M15, manage position size."
+      "risk": "Stoch oversold on M30, CCI extreme on M15, manage position size.",
+      "matched_at": "Dec 30, 11:38AM"
     },
     {
       "ticket": "#18468",
@@ -133,7 +139,7 @@
       "ticket": "#18466",
       "symbol": "XAUUSD",
       "order_type": "SELL LIMIT",
-      "status": "Running",
+      "status": "Closed",
       "entry_matched": true,
       "grade": "A",
       "total_pips": "+30.0",
@@ -161,6 +167,11 @@
         {
           "event": "TP1 Hit",
           "time": "Dec 30, 11:18AM",
+          "pips": "+30 Pips"
+        },
+        {
+          "event": "Closed (TP1 Secured)",
+          "time": "Dec 30, 11:38AM",
           "pips": "+30 Pips"
         }
       ],
@@ -6846,5 +6857,5 @@
     }
   ],
   "timezone": "Africa/Lagos (WAT, UTC+1)",
-  "live_price": 3548.61
+  "live_price": 3548.76
 }
