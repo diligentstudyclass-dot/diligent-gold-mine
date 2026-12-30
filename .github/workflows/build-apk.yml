@@ -57,6 +57,6 @@ jobs:
       - name: Publish Public APK Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.8
-          name: DILIGENT GOLD MINE v1.0.8
+          tag_name: v1.0.9
+          name: DILIGENT GOLD MINE v1.0.9
           files: build/app/outputs/flutter-apk/app-release.apk
