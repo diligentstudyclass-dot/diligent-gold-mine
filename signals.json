@@ -1,6 +1,6 @@
 {
   "app_name": "DILIGENT GOLD MINE",
-  "last_updated": "2026-12-30T01:03:07.273749+01:00",
+  "last_updated": "2026-12-30T01:08:12.943955+01:00",
   "performance_overview": {
     "total_signals": 147,
     "win_rate": "55.2%",
@@ -6914,5 +6914,5 @@
     }
   ],
   "timezone": "Africa/Lagos (WAT, UTC+1)",
-  "live_price": 3542.84
+  "live_price": 3542.66
 }
