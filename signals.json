@@ -1,8 +1,8 @@
 {
   "app_name": "DILIGENT GOLD MINE",
-  "last_updated": "2026-12-30T06:18:05.357371+01:00",
+  "last_updated": "2026-12-30T06:23:09.512813+01:00",
   "performance_overview": {
-    "total_signals": 149,
+    "total_signals": 150,
     "win_rate": "53.6%",
     "total_pips": "-983.1",
     "profitable_days": "1/2"
@@ -12,7 +12,7 @@
       "ticket": "#18461",
       "symbol": "XAUUSD",
       "order_type": "SELL STOP",
-      "status": "Active",
+      "status": "Cancelled",
       "entry_matched": false,
       "grade": "A",
       "total_pips": "+0.0",
@@ -30,6 +30,11 @@
         {
           "event": "Signal Created",
           "time": "Dec 30, 05:53AM",
+          "pips": ""
+        },
+        {
+          "event": "Cancelled",
+          "time": "Dec 30, 06:23AM",
           "pips": ""
         }
       ],
@@ -6888,5 +6893,5 @@
     }
   ],
   "timezone": "Africa/Lagos (WAT, UTC+1)",
-  "live_price": 3562.91
+  "live_price": 3563.72
 }
