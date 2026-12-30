@@ -23,11 +23,11 @@ jobs:
       - name: Run 24/7 Gold Signal Engine (WAT)
         run: python scripts/generate_signals.py
 
-      - name: Commit and push updated signals.json
+      - name: Commit and push updated signals & candles
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add signals.json
+          git add signals.json candles.json
           if ! git diff --quiet || ! git diff --staged --quiet; then
             if [ "$(git log -1 --pretty=%an)" = "github-actions[bot]" ]; then
               git commit --amend -m "Auto-update XAUUSD signals (WAT)"
