@@ -1,13 +1,47 @@
 {
   "app_name": "DILIGENT GOLD MINE",
-  "last_updated": "2026-12-30T17:03:05.978074+01:00",
+  "last_updated": "2026-12-30T17:08:09.103516+01:00",
   "performance_overview": {
     "total_signals": 147,
-    "win_rate": "34.1%",
-    "total_pips": "-751.7",
-    "profitable_days": "0/2"
+    "win_rate": "34.9%",
+    "total_pips": "-671.7",
+    "profitable_days": "1/2"
   },
   "signals": [
+    {
+      "ticket": "#18500",
+      "symbol": "XAUUSD",
+      "order_type": "SELL LIMIT",
+      "status": "Active",
+      "entry_matched": false,
+      "grade": "A",
+      "total_pips": "+0.0",
+      "entry": "3532.70",
+      "tp1": "3529.70",
+      "tp1_hit": false,
+      "tp2": "3527.70",
+      "tp2_hit": false,
+      "tp3": "3523.70",
+      "tp3_hit": false,
+      "sl": "3536.70",
+      "timeframe": "M30",
+      "created_at": "Dec 30, 05:08PM",
+      "closed_at": "",
+      "timeline": [
+        {
+          "event": "Signal Created",
+          "time": "Dec 30, 05:08PM",
+          "pips": ""
+        }
+      ],
+      "ai_summary": "M30 price below EMA100 by 32.48, SELL structure intact.",
+      "structure_trend": "M30 price below EMA100 by 32.48, SELL structure intact.",
+      "macd": "MACD(M30) negative",
+      "rsi": "RSI(M30)=44",
+      "volatility": "ATR=8.11 (low), US active.",
+      "price_plan": "Resistance 3567 (35pts away), target toward 3512.",
+      "risk": "Stoch=43 neutral on M30, manage position size."
+    },
     {
       "ticket": "#18491",
       "symbol": "XAUUSD",
@@ -15,10 +49,10 @@
       "status": "Running",
       "entry_matched": true,
       "grade": "A",
-      "total_pips": "+0.0",
+      "total_pips": "+30.0",
       "entry": "3535.44",
       "tp1": "3532.44",
-      "tp1_hit": false,
+      "tp1_hit": true,
       "tp2": "3530.44",
       "tp2_hit": false,
       "tp3": "3526.44",
@@ -35,6 +69,11 @@
         {
           "event": "Entry Matched",
           "time": "Dec 30, 05:03PM",
+          "pips": ""
+        },
+        {
+          "event": "TP1 Hit",
+          "time": "Dec 30, 05:08PM",
           "pips": ""
         }
       ],
@@ -54,12 +93,12 @@
       "status": "Running",
       "entry_matched": true,
       "grade": "A",
-      "total_pips": "+30.0",
+      "total_pips": "+50.0",
       "entry": "3537.34",
       "tp1": "3534.34",
       "tp1_hit": true,
       "tp2": "3532.34",
-      "tp2_hit": false,
+      "tp2_hit": true,
       "tp3": "3529.34",
       "tp3_hit": false,
       "sl": "3541.34",
@@ -79,6 +118,11 @@
         {
           "event": "TP1 Hit",
           "time": "Dec 30, 05:03PM",
+          "pips": ""
+        },
+        {
+          "event": "TP2 Hit",
+          "time": "Dec 30, 05:08PM",
           "pips": ""
         }
       ],
@@ -133,23 +177,24 @@
       "volatility": "ATR=7.55 (low), US + London active.",
       "price_plan": "Resistance 3569 (28pts away), target toward 3521.",
       "risk": "Stoch=59 neutral on M30, manage position size.",
-      "matched_at": "Dec 30, 04:48PM"
+      "matched_at": "Dec 30, 04:48PM",
+      "closed_at": "Dec 30, 04:48PM"
     },
     {
       "ticket": "#18488",
       "symbol": "XAUUSD",
       "order_type": "SELL LIMIT",
-      "status": "Running",
+      "status": "Completed",
       "entry_matched": true,
       "grade": "A",
-      "total_pips": "+50.0",
+      "total_pips": "+80.0",
       "entry": "3541.56",
       "tp1": "3538.56",
       "tp1_hit": true,
       "tp2": "3536.56",
       "tp2_hit": true,
       "tp3": "3533.56",
-      "tp3_hit": false,
+      "tp3_hit": true,
       "sl": "3545.56",
       "timeframe": "M30",
       "created_at": "Dec 30, 04:43PM",
@@ -173,6 +218,11 @@
           "event": "TP2 Hit",
           "time": "Dec 30, 04:58PM",
           "pips": ""
+        },
+        {
+          "event": "TP3 Hit",
+          "time": "Dec 30, 05:08PM",
+          "pips": "+80 Pips"
         }
       ],
       "ai_summary": "M30 price below EMA100 by 26.11, SELL structure intact.",
@@ -182,7 +232,8 @@
       "volatility": "ATR=7.55 (low), US + London active.",
       "price_plan": "Resistance 3569 (28pts away), target toward 3521.",
       "risk": "Stoch=59 neutral on M30, manage position size.",
-      "matched_at": "Dec 30, 04:48PM"
+      "matched_at": "Dec 30, 04:48PM",
+      "closed_at": "Dec 30, 05:08PM"
     },
     {
       "ticket": "#18487",
@@ -226,7 +277,8 @@
       "volatility": "ATR=5.80 (low), London + US active.",
       "price_plan": "Resistance 3565 (28pts away), target toward 3528.",
       "risk": "Stoch=25 neutral on M30, manage position size.",
-      "matched_at": "Dec 30, 03:13PM"
+      "matched_at": "Dec 30, 03:13PM",
+      "closed_at": "Dec 30, 03:13PM"
     },
     {
       "ticket": "#18486",
@@ -264,7 +316,8 @@
       "rsi": "RSI(M15)=36",
       "volatility": "ATR=5.64 (low), London + US active.",
       "price_plan": "Resistance 3569 (39pts away), target toward 3522.",
-      "risk": "Stoch oversold on M30, manage position size."
+      "risk": "Stoch oversold on M30, manage position size.",
+      "closed_at": "Dec 30, 03:13PM"
     },
     {
       "ticket": "#18485",
@@ -302,7 +355,8 @@
       "rsi": "RSI(M15)=36",
       "volatility": "ATR=5.64 (low), London + US active.",
       "price_plan": "Resistance 3569 (39pts away), target toward 3522.",
-      "risk": "Stoch oversold on M30, manage position size."
+      "risk": "Stoch oversold on M30, manage position size.",
+      "closed_at": "Dec 30, 03:13PM"
     },
     {
       "ticket": "#18484",
@@ -346,7 +400,8 @@
       "volatility": "ATR=5.62 (low), London + US active.",
       "price_plan": "Resistance 3567 (40pts away), target toward 3519.",
       "risk": "Stoch oversold on M30, manage position size.",
-      "matched_at": "Dec 30, 02:44PM"
+      "matched_at": "Dec 30, 02:44PM",
+      "closed_at": "Dec 30, 02:44PM"
     },
     {
       "ticket": "#18483",
@@ -395,7 +450,8 @@
       "volatility": "ATR=5.62 (low), London + US active.",
       "price_plan": "Resistance 3567 (40pts away), target toward 3519.",
       "risk": "Stoch oversold on M30, manage position size.",
-      "matched_at": "Dec 30, 02:44PM"
+      "matched_at": "Dec 30, 02:44PM",
+      "closed_at": "Dec 30, 02:44PM"
     },
     {
       "ticket": "#18482",
@@ -444,7 +500,8 @@
       "volatility": "ATR=2.33 (low), London + US active.",
       "price_plan": "Resistance 3534 (7pts away), target toward 3518.",
       "risk": "Stoch oversold on M30, manage position size.",
-      "matched_at": "Dec 30, 02:43PM"
+      "matched_at": "Dec 30, 02:43PM",
+      "closed_at": "Dec 30, 02:43PM"
     },
     {
       "ticket": "#18481",
@@ -498,7 +555,8 @@
       "volatility": "ATR=2.33 (low), London + US active.",
       "price_plan": "Resistance 3534 (7pts away), target toward 3518.",
       "risk": "Stoch oversold on M30, manage position size.",
-      "matched_at": "Dec 30, 02:43PM"
+      "matched_at": "Dec 30, 02:43PM",
+      "closed_at": "Dec 30, 02:43PM"
     },
     {
       "ticket": "#18480",
@@ -552,7 +610,8 @@
       "volatility": "ATR=4.91 (low), London + US active.",
       "price_plan": "Resistance 3566 (40pts away), target toward 3518.",
       "risk": "Stoch oversold on M30, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 02:38PM"
+      "matched_at": "Dec 30, 02:38PM",
+      "closed_at": "Dec 30, 02:43PM"
     },
     {
       "ticket": "#18479",
@@ -606,7 +665,8 @@
       "volatility": "ATR=4.84 (low), London + US active.",
       "price_plan": "Resistance 3567 (39pts away), target toward 3519.",
       "risk": "Stoch oversold on M30, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 01:53PM"
+      "matched_at": "Dec 30, 01:53PM",
+      "closed_at": "Dec 30, 02:38PM"
     },
     {
       "ticket": "#18478",
@@ -660,7 +720,8 @@
       "volatility": "ATR=4.71 (low), London + US active.",
       "price_plan": "Resistance 3570 (39pts away), target toward 3522.",
       "risk": "Stoch oversold on M30, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 01:43PM"
+      "matched_at": "Dec 30, 01:43PM",
+      "closed_at": "Dec 30, 02:38PM"
     },
     {
       "ticket": "#18477",
@@ -709,7 +770,8 @@
       "volatility": "ATR=4.71 (low), London + US active.",
       "price_plan": "Resistance 3570 (39pts away), target toward 3522.",
       "risk": "Stoch oversold on M30, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 01:53PM"
+      "matched_at": "Dec 30, 01:53PM",
+      "closed_at": "Dec 30, 01:53PM"
     },
     {
       "ticket": "#18476",
@@ -758,7 +820,8 @@
       "volatility": "ATR=4.43 (low), London + US active.",
       "price_plan": "Resistance 3568 (35pts away), target toward 3525.",
       "risk": "Stoch oversold on M30, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 01:38PM"
+      "matched_at": "Dec 30, 01:38PM",
+      "closed_at": "Dec 30, 01:38PM"
     },
     {
       "ticket": "#18475",
@@ -812,7 +875,8 @@
       "volatility": "ATR=4.36 (low), London + US active.",
       "price_plan": "Resistance 3578 (40pts away), target toward 3529.",
       "risk": "Stoch oversold on M30, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 01:23PM"
+      "matched_at": "Dec 30, 01:23PM",
+      "closed_at": "Dec 30, 01:43PM"
     },
     {
       "ticket": "#18474",
@@ -850,7 +914,8 @@
       "rsi": "RSI(M15)=25",
       "volatility": "ATR=4.36 (low), London + US active.",
       "price_plan": "Resistance 3578 (40pts away), target toward 3529.",
-      "risk": "Stoch oversold on M30, CCI extreme on M15, manage position size."
+      "risk": "Stoch oversold on M30, CCI extreme on M15, manage position size.",
+      "closed_at": "Dec 30, 01:38PM"
     },
     {
       "ticket": "#18473",
@@ -904,7 +969,8 @@
       "volatility": "ATR=3.88 (low), London active.",
       "price_plan": "Resistance 3572 (32pts away), target toward 3531.",
       "risk": "Stoch oversold on M30, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 12:48PM"
+      "matched_at": "Dec 30, 12:48PM",
+      "closed_at": "Dec 30, 01:08PM"
     },
     {
       "ticket": "#18472",
@@ -958,7 +1024,8 @@
       "volatility": "ATR=3.69 (low), London active.",
       "price_plan": "Resistance 3570 (28pts away), target toward 3532.",
       "risk": "Stoch oversold on M30, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 12:28PM"
+      "matched_at": "Dec 30, 12:28PM",
+      "closed_at": "Dec 30, 01:08PM"
     },
     {
       "ticket": "#18471",
@@ -1012,7 +1079,8 @@
       "volatility": "ATR=3.69 (low), London active.",
       "price_plan": "Resistance 3570 (28pts away), target toward 3532.",
       "risk": "Stoch oversold on M30, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 12:28PM"
+      "matched_at": "Dec 30, 12:28PM",
+      "closed_at": "Dec 30, 01:08PM"
     },
     {
       "ticket": "#18470",
@@ -1066,7 +1134,8 @@
       "volatility": "ATR=4.15 (low), London active.",
       "price_plan": "Resistance 3571 (24pts away), target toward 3539.",
       "risk": "Stoch oversold on M30, manage position size.",
-      "matched_at": "Dec 30, 11:48AM"
+      "matched_at": "Dec 30, 11:48AM",
+      "closed_at": "Dec 30, 12:28PM"
     },
     {
       "ticket": "#18469",
@@ -1120,7 +1189,8 @@
       "volatility": "ATR=4.30 (low), London active.",
       "price_plan": "Resistance 3573 (24pts away), target toward 3540.",
       "risk": "Stoch oversold on M30, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 11:38AM"
+      "matched_at": "Dec 30, 11:38AM",
+      "closed_at": "Dec 30, 12:26PM"
     },
     {
       "ticket": "#18468",
@@ -1174,7 +1244,8 @@
       "volatility": "ATR=4.36 (low), London active.",
       "price_plan": "Resistance 3571 (22pts away), target toward 3540.",
       "risk": "Stoch oversold on M30, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 11:33AM"
+      "matched_at": "Dec 30, 11:33AM",
+      "closed_at": "Dec 30, 12:26PM"
     },
     {
       "ticket": "#18467",
@@ -1223,7 +1294,8 @@
       "volatility": "ATR=4.36 (low), London active.",
       "price_plan": "Resistance 3572 (23pts away), target toward 3540.",
       "risk": "Stoch oversold on M30, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 11:06AM"
+      "matched_at": "Dec 30, 11:06AM",
+      "closed_at": "Dec 30, 11:33AM"
     },
     {
       "ticket": "#18466",
@@ -1272,7 +1344,8 @@
       "volatility": "ATR=4.55 (low), London active.",
       "price_plan": "Resistance 3572 (21pts away), target toward 3541.",
       "risk": "Stoch oversold on M30, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 11:13AM"
+      "matched_at": "Dec 30, 11:13AM",
+      "closed_at": "Dec 30, 11:38AM"
     },
     {
       "ticket": "#18465",
@@ -1316,7 +1389,8 @@
       "volatility": "ATR=4.57 (low), London active.",
       "price_plan": "Resistance 3569 (19pts away), target toward 3541.",
       "risk": "Stoch oversold on M30, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 10:53AM"
+      "matched_at": "Dec 30, 10:53AM",
+      "closed_at": "Dec 30, 11:18AM"
     },
     {
       "ticket": "#18464",
@@ -1360,7 +1434,8 @@
       "volatility": "ATR=4.57 (low), London active.",
       "price_plan": "Resistance 3569 (19pts away), target toward 3541.",
       "risk": "Stoch oversold on M30, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 10:33AM"
+      "matched_at": "Dec 30, 10:33AM",
+      "closed_at": "Dec 30, 10:58AM"
     },
     {
       "ticket": "#18463",
@@ -1409,7 +1484,8 @@
       "volatility": "ATR=4.77 (low), London active.",
       "price_plan": "Resistance 3575 (19pts away), target toward 3547.",
       "risk": "Stoch oversold on M30, manage position size.",
-      "matched_at": "Dec 30, 10:13AM"
+      "matched_at": "Dec 30, 10:13AM",
+      "closed_at": "Dec 30, 10:13AM"
     },
     {
       "ticket": "#18462",
@@ -1447,7 +1523,8 @@
       "rsi": "RSI(M15)=44",
       "volatility": "ATR=4.77 (low), London active.",
       "price_plan": "Resistance 3575 (19pts away), target toward 3547.",
-      "risk": "Stoch oversold on M30, manage position size."
+      "risk": "Stoch oversold on M30, manage position size.",
+      "closed_at": "Dec 30, 10:38AM"
     },
     {
       "ticket": "#18461",
@@ -1485,7 +1562,8 @@
       "rsi": "RSI(M15)=49",
       "volatility": "ATR=5.59 (low), Asian session.",
       "price_plan": "Resistance 3563 (8pts away), target toward 3546.",
-      "risk": "Stoch=70 neutral on M30, manage position size."
+      "risk": "Stoch=70 neutral on M30, manage position size.",
+      "closed_at": "Dec 30, 06:23AM"
     },
     {
       "ticket": "#18460",
@@ -1529,7 +1607,8 @@
       "volatility": "ATR=5.59 (low), Asian session.",
       "price_plan": "Resistance 3563 (8pts away), target toward 3546.",
       "risk": "Stoch=70 neutral on M30, manage position size.",
-      "matched_at": "Dec 30, 05:58AM"
+      "matched_at": "Dec 30, 05:58AM",
+      "closed_at": "Dec 30, 06:13AM"
     },
     {
       "ticket": "#18459",
@@ -1567,7 +1646,8 @@
       "rsi": "RSI(M15)=48",
       "volatility": "ATR=5.98 (low), Asian session.",
       "price_plan": "Resistance 3557 (9pts away), target toward 3539.",
-      "risk": "Stoch=66 neutral on M30, manage position size."
+      "risk": "Stoch=66 neutral on M30, manage position size.",
+      "closed_at": "Dec 30, 06:13AM"
     },
     {
       "ticket": "#18458",
@@ -1611,7 +1691,8 @@
       "volatility": "ATR=5.98 (low), Asian session.",
       "price_plan": "Resistance 3557 (9pts away), target toward 3539.",
       "risk": "Stoch=66 neutral on M30, manage position size.",
-      "matched_at": "Dec 30, 05:43AM"
+      "matched_at": "Dec 30, 05:43AM",
+      "closed_at": "Dec 30, 05:53AM"
     },
     {
       "ticket": "#18457",
@@ -1655,7 +1736,8 @@
       "volatility": "ATR=7.09 (low), Asian session.",
       "price_plan": "Resistance 3557 (8pts away), target toward 3539.",
       "risk": "Stoch=68 neutral on M30, manage position size.",
-      "matched_at": "Dec 30, 05:28AM"
+      "matched_at": "Dec 30, 05:28AM",
+      "closed_at": "Dec 30, 05:53AM"
     },
     {
       "ticket": "#18456",
@@ -1699,7 +1781,8 @@
       "volatility": "ATR=7.40 (low), Asian session.",
       "price_plan": "Resistance 3555 (7pts away), target toward 3539.",
       "risk": "Stoch=73 neutral on M30, manage position size.",
-      "matched_at": "Dec 30, 05:13AM"
+      "matched_at": "Dec 30, 05:13AM",
+      "closed_at": "Dec 30, 05:38AM"
     },
     {
       "ticket": "#18455",
@@ -1743,7 +1826,8 @@
       "volatility": "ATR=7.40 (low), Asian session.",
       "price_plan": "Resistance 3555 (7pts away), target toward 3539.",
       "risk": "Stoch=73 neutral on M30, manage position size.",
-      "matched_at": "Dec 30, 05:13AM"
+      "matched_at": "Dec 30, 05:13AM",
+      "closed_at": "Dec 30, 05:38AM"
     },
     {
       "ticket": "#18454",
@@ -1792,7 +1876,8 @@
       "volatility": "ATR=7.33 (low), Asian session.",
       "price_plan": "Resistance 3558 (7pts away), target toward 3542.",
       "risk": "Stoch=74 neutral on M30, manage position size.",
-      "matched_at": "Dec 30, 05:08AM"
+      "matched_at": "Dec 30, 05:08AM",
+      "closed_at": "Dec 30, 05:08AM"
     },
     {
       "ticket": "#18453",
@@ -1836,7 +1921,8 @@
       "volatility": "ATR=7.46 (low), Asian session.",
       "price_plan": "Resistance 3558 (8pts away), target toward 3541.",
       "risk": "Stoch=70 neutral on M30, manage position size.",
-      "matched_at": "Dec 30, 04:43AM"
+      "matched_at": "Dec 30, 04:43AM",
+      "closed_at": "Dec 30, 05:08AM"
     },
     {
       "ticket": "#18452",
@@ -1885,7 +1971,8 @@
       "volatility": "ATR=7.46 (low), Asian session.",
       "price_plan": "Resistance 3558 (8pts away), target toward 3541.",
       "risk": "Stoch=70 neutral on M30, manage position size.",
-      "matched_at": "Dec 30, 04:43AM"
+      "matched_at": "Dec 30, 04:43AM",
+      "closed_at": "Dec 30, 05:08AM"
     },
     {
       "ticket": "#18451",
@@ -1929,7 +2016,8 @@
       "volatility": "ATR=7.36 (low), Asian session.",
       "price_plan": "Resistance 3553 (4pts away), target toward 3540.",
       "risk": "Stoch overbought on M15, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 04:33AM"
+      "matched_at": "Dec 30, 04:33AM",
+      "closed_at": "Dec 30, 04:38AM"
     },
     {
       "ticket": "#18450",
@@ -1973,7 +2061,8 @@
       "volatility": "ATR=7.06 (low), Asian session.",
       "price_plan": "Resistance 3555 (4pts away), target toward 3543.",
       "risk": "Stoch overbought on M15, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 04:33AM"
+      "matched_at": "Dec 30, 04:33AM",
+      "closed_at": "Dec 30, 04:38AM"
     },
     {
       "ticket": "#18449",
@@ -2027,7 +2116,8 @@
       "volatility": "ATR=7.06 (low), Asian session.",
       "price_plan": "Resistance 3555 (4pts away), target toward 3543.",
       "risk": "Stoch overbought on M15, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 04:23AM"
+      "matched_at": "Dec 30, 04:23AM",
+      "closed_at": "Dec 30, 04:38AM"
     },
     {
       "ticket": "#18448",
@@ -2081,7 +2171,8 @@
       "volatility": "ATR=6.95 (low), Asian session.",
       "price_plan": "Resistance 3562 (8pts away), target toward 3545.",
       "risk": "Stoch=70 neutral on M30, manage position size.",
-      "matched_at": "Dec 30, 04:08AM"
+      "matched_at": "Dec 30, 04:08AM",
+      "closed_at": "Dec 30, 04:08AM"
     },
     {
       "ticket": "#18447",
@@ -2135,7 +2226,8 @@
       "volatility": "ATR=6.95 (low), Asian session.",
       "price_plan": "Resistance 3562 (8pts away), target toward 3545.",
       "risk": "Stoch=70 neutral on M30, manage position size.",
-      "matched_at": "Dec 30, 04:03AM"
+      "matched_at": "Dec 30, 04:03AM",
+      "closed_at": "Dec 30, 04:18AM"
     },
     {
       "ticket": "#18446",
@@ -2179,7 +2271,8 @@
       "volatility": "ATR=7.09 (low), Asian session.",
       "price_plan": "Resistance 3555 (5pts away), target toward 3542.",
       "risk": "Stoch overbought on M15, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 03:48AM"
+      "matched_at": "Dec 30, 03:48AM",
+      "closed_at": "Dec 30, 03:58AM"
     },
     {
       "ticket": "#18445",
@@ -2228,7 +2321,8 @@
       "volatility": "ATR=7.09 (low), Asian session.",
       "price_plan": "Resistance 3555 (5pts away), target toward 3542.",
       "risk": "Stoch overbought on M15, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 03:48AM"
+      "matched_at": "Dec 30, 03:48AM",
+      "closed_at": "Dec 30, 03:53AM"
     },
     {
       "ticket": "#18444",
@@ -2277,7 +2371,8 @@
       "volatility": "ATR=6.82 (low), Asian session.",
       "price_plan": "Resistance 3560 (7pts away), target toward 3544.",
       "risk": "Stoch=73 neutral on M30, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 03:33AM"
+      "matched_at": "Dec 30, 03:33AM",
+      "closed_at": "Dec 30, 03:48AM"
     },
     {
       "ticket": "#18443",
@@ -2326,7 +2421,8 @@
       "volatility": "ATR=6.82 (low), Asian session.",
       "price_plan": "Resistance 3560 (7pts away), target toward 3544.",
       "risk": "Stoch=73 neutral on M30, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 03:33AM"
+      "matched_at": "Dec 30, 03:33AM",
+      "closed_at": "Dec 30, 03:43AM"
     },
     {
       "ticket": "#18442",
@@ -2370,7 +2466,8 @@
       "volatility": "ATR=7.07 (low), Asian session.",
       "price_plan": "Resistance 3560 (11pts away), target toward 3540.",
       "risk": "Stoch=59 neutral on M30, manage position size.",
-      "matched_at": "Dec 30, 03:23AM"
+      "matched_at": "Dec 30, 03:23AM",
+      "closed_at": "Dec 30, 03:28AM"
     },
     {
       "ticket": "#18441",
@@ -2414,7 +2511,8 @@
       "volatility": "ATR=7.07 (low), Asian session.",
       "price_plan": "Resistance 3560 (11pts away), target toward 3540.",
       "risk": "Stoch=59 neutral on M30, manage position size.",
-      "matched_at": "Dec 30, 03:23AM"
+      "matched_at": "Dec 30, 03:23AM",
+      "closed_at": "Dec 30, 03:28AM"
     },
     {
       "ticket": "#18440",
@@ -2458,7 +2556,8 @@
       "volatility": "ATR=6.97 (low), Asian session.",
       "price_plan": "Resistance 3555 (7pts away), target toward 3539.",
       "risk": "Stoch=74 neutral on M30, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 03:18AM"
+      "matched_at": "Dec 30, 03:18AM",
+      "closed_at": "Dec 30, 03:19AM"
     },
     {
       "ticket": "#18439",
@@ -2507,7 +2606,8 @@
       "volatility": "ATR=6.73 (low), Asian session.",
       "price_plan": "Resistance 3557 (2pts away), target toward 3546.",
       "risk": "Stoch overbought on M15, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 03:19AM"
+      "matched_at": "Dec 30, 03:19AM",
+      "closed_at": "Dec 30, 03:19AM"
     },
     {
       "ticket": "#18438",
@@ -2545,7 +2645,8 @@
       "rsi": "RSI(M15)=53",
       "volatility": "ATR=6.73 (low), Asian session.",
       "price_plan": "Resistance 3557 (2pts away), target toward 3546.",
-      "risk": "Stoch overbought on M15, CCI extreme on M15, manage position size."
+      "risk": "Stoch overbought on M15, CCI extreme on M15, manage position size.",
+      "closed_at": "Dec 30, 03:28AM"
     },
     {
       "ticket": "#18437",
@@ -2589,7 +2690,8 @@
       "volatility": "ATR=6.32 (low), Asian session.",
       "price_plan": "Resistance 3555 (2pts away), target toward 3544.",
       "risk": "Stoch overbought on M15, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 02:53AM"
+      "matched_at": "Dec 30, 02:53AM",
+      "closed_at": "Dec 30, 02:58AM"
     },
     {
       "ticket": "#18436",
@@ -2638,7 +2740,8 @@
       "volatility": "ATR=6.32 (low), Asian session.",
       "price_plan": "Resistance 3555 (2pts away), target toward 3544.",
       "risk": "Stoch overbought on M15, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 02:53AM"
+      "matched_at": "Dec 30, 02:53AM",
+      "closed_at": "Dec 30, 02:53AM"
     },
     {
       "ticket": "#18435",
@@ -2682,7 +2785,8 @@
       "volatility": "ATR=6.10 (low), Asian session.",
       "price_plan": "Resistance 3556 (5pts away), target toward 3543.",
       "risk": "Stoch=71 neutral on M30, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 02:48AM"
+      "matched_at": "Dec 30, 02:48AM",
+      "closed_at": "Dec 30, 02:48AM"
     },
     {
       "ticket": "#18434",
@@ -2731,7 +2835,8 @@
       "volatility": "ATR=6.10 (low), Asian session.",
       "price_plan": "Resistance 3556 (5pts away), target toward 3543.",
       "risk": "Stoch=71 neutral on M30, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 02:48AM"
+      "matched_at": "Dec 30, 02:48AM",
+      "closed_at": "Dec 30, 02:48AM"
     },
     {
       "ticket": "#18433",
@@ -2769,7 +2874,8 @@
       "rsi": "RSI(M15)=40",
       "volatility": "ATR=5.40 (low), Asian session.",
       "price_plan": "Resistance 3545 (10pts away), target toward 3526.",
-      "risk": "Stoch=44 neutral on M30, manage position size."
+      "risk": "Stoch=44 neutral on M30, manage position size.",
+      "closed_at": "Dec 30, 02:58AM"
     },
     {
       "ticket": "#18432",
@@ -2813,7 +2919,8 @@
       "volatility": "ATR=5.40 (low), Asian session.",
       "price_plan": "Resistance 3545 (10pts away), target toward 3526.",
       "risk": "Stoch=44 neutral on M30, manage position size.",
-      "matched_at": "Dec 30, 02:29AM"
+      "matched_at": "Dec 30, 02:29AM",
+      "closed_at": "Dec 30, 02:29AM"
     },
     {
       "ticket": "#18431",
@@ -2867,7 +2974,8 @@
       "volatility": "ATR=5.17 (low), Asian session.",
       "price_plan": "Resistance 3558 (16pts away), target toward 3532.",
       "risk": "Stoch=27 neutral on M30, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 02:23AM"
+      "matched_at": "Dec 30, 02:23AM",
+      "closed_at": "Dec 30, 02:28AM"
     },
     {
       "ticket": "#18430",
@@ -2916,7 +3024,8 @@
       "volatility": "ATR=5.17 (low), Asian session.",
       "price_plan": "Resistance 3558 (16pts away), target toward 3532.",
       "risk": "Stoch=27 neutral on M30, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 02:23AM"
+      "matched_at": "Dec 30, 02:23AM",
+      "closed_at": "Dec 30, 02:23AM"
     },
     {
       "ticket": "#18429",
@@ -2960,7 +3069,8 @@
       "volatility": "ATR=4.53 (low), Asian session.",
       "price_plan": "Resistance 3550 (12pts away), target toward 3528.",
       "risk": "Stoch oversold on M30, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 02:18AM"
+      "matched_at": "Dec 30, 02:18AM",
+      "closed_at": "Dec 30, 02:18AM"
     },
     {
       "ticket": "#18428",
@@ -3004,7 +3114,8 @@
       "volatility": "ATR=4.53 (low), Asian session.",
       "price_plan": "Resistance 3550 (12pts away), target toward 3528.",
       "risk": "Stoch oversold on M30, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 02:18AM"
+      "matched_at": "Dec 30, 02:18AM",
+      "closed_at": "Dec 30, 02:18AM"
     },
     {
       "ticket": "#18427",
@@ -3042,7 +3153,8 @@
       "rsi": "RSI(M15)=42",
       "volatility": "ATR=3.72 (low), Asian session.",
       "price_plan": "Resistance 3557 (8pts away), target toward 3539.",
-      "risk": "Stoch=34 neutral on M30, manage position size."
+      "risk": "Stoch=34 neutral on M30, manage position size.",
+      "closed_at": "Dec 30, 02:28AM"
     },
     {
       "ticket": "#18426",
@@ -3096,7 +3208,8 @@
       "volatility": "ATR=3.98 (low), Asian session.",
       "price_plan": "Resistance 3555 (10pts away), target toward 3537.",
       "risk": "Stoch=32 neutral on M30, manage position size.",
-      "matched_at": "Dec 30, 02:13AM"
+      "matched_at": "Dec 30, 02:13AM",
+      "closed_at": "Dec 30, 02:13AM"
     },
     {
       "ticket": "#18425",
@@ -3150,7 +3263,8 @@
       "volatility": "ATR=3.98 (low), Asian session.",
       "price_plan": "Resistance 3555 (10pts away), target toward 3537.",
       "risk": "Stoch=32 neutral on M30, manage position size.",
-      "matched_at": "Dec 30, 01:48AM"
+      "matched_at": "Dec 30, 01:48AM",
+      "closed_at": "Dec 30, 02:08AM"
     },
     {
       "ticket": "#18424",
@@ -3194,7 +3308,8 @@
       "volatility": "ATR=3.74 (low), Asian session.",
       "price_plan": "Resistance 3557 (12pts away), target toward 3536.",
       "risk": "Stoch oversold on M30, manage position size.",
-      "matched_at": "Dec 30, 01:33AM"
+      "matched_at": "Dec 30, 01:33AM",
+      "closed_at": "Dec 30, 01:58AM"
     },
     {
       "ticket": "#18423",
@@ -3232,7 +3347,8 @@
       "rsi": "RSI(M15)=36",
       "volatility": "ATR=3.78 (low), Asian session.",
       "price_plan": "Resistance 3556 (15pts away), target toward 3532.",
-      "risk": "Stoch oversold on M30, manage position size."
+      "risk": "Stoch oversold on M30, manage position size.",
+      "closed_at": "Dec 30, 01:43AM"
     },
     {
       "ticket": "#18422",
@@ -3270,7 +3386,8 @@
       "rsi": "RSI(M15)=36",
       "volatility": "ATR=3.78 (low), Asian session.",
       "price_plan": "Resistance 3556 (15pts away), target toward 3532.",
-      "risk": "Stoch oversold on M30, manage position size."
+      "risk": "Stoch oversold on M30, manage position size.",
+      "closed_at": "Dec 30, 01:43AM"
     },
     {
       "ticket": "#18421",
@@ -3319,7 +3436,8 @@
       "volatility": "ATR=3.53 (low), Asian session.",
       "price_plan": "Resistance 3562 (20pts away), target toward 3532.",
       "risk": "Stoch oversold on M30, CCI extreme on M15, manage position size.",
-      "matched_at": "Dec 30, 01:03AM"
+      "matched_at": "Dec 30, 01:03AM",
+      "closed_at": "Dec 30, 01:13AM"
     },
     {
       "ticket": "#18420",
@@ -3357,7 +3475,8 @@
       "rsi": "RSI(M15)=33",
       "volatility": "ATR=3.47 (low), Asian session.",
       "price_plan": "Resistance 3573 (18pts away), target toward 3546.",
-      "risk": "Stoch oversold on M30, manage position size."
+      "risk": "Stoch oversold on M30, manage position size.",
+      "closed_at": "Dec 30, 01:13AM"
     },
     {
       "ticket": "#18419",
@@ -3395,7 +3514,8 @@
       "rsi": "RSI(M15)=33",
       "volatility": "ATR=3.47 (low), Asian session.",
       "price_plan": "Resistance 3573 (18pts away), target toward 3546.",
-      "risk": "Stoch oversold on M30, manage position size."
+      "risk": "Stoch oversold on M30, manage position size.",
+      "closed_at": "Dec 30, 01:13AM"
     },
     {
       "ticket": "#18418",
@@ -3444,7 +3564,8 @@
       "volatility": "ATR=3.44 (low), Asian session.",
       "price_plan": "Resistance 3573 (16pts away), target toward 3548.",
       "risk": "Stoch=23 neutral on M30, manage position size.",
-      "matched_at": "Dec 30, 12:43AM"
+      "matched_at": "Dec 30, 12:43AM",
+      "closed_at": "Dec 30, 12:43AM"
     },
     {
       "ticket": "#18417",
@@ -3488,7 +3609,8 @@
       "volatility": "ATR=3.32 (low), Asian session.",
       "price_plan": "Resistance 3573 (15pts away), target toward 3549.",
       "risk": "Stoch=25 neutral on M30, manage position size.",
-      "matched_at": "Dec 30, 12:18AM"
+      "matched_at": "Dec 30, 12:18AM",
+      "closed_at": "Dec 30, 12:43AM"
     },
     {
       "ticket": "#18416",
@@ -3542,7 +3664,8 @@
       "volatility": "ATR=3.32 (low), Asian session.",
       "price_plan": "Resistance 3573 (15pts away), target toward 3549.",
       "risk": "Stoch=25 neutral on M30, manage position size.",
-      "matched_at": "Dec 30, 12:18AM"
+      "matched_at": "Dec 30, 12:18AM",
+      "closed_at": "Dec 30, 12:48AM"
     },
     {
       "ticket": "#18415",
@@ -3586,7 +3709,8 @@
       "volatility": "ATR=3.29 (low), Asian session.",
       "price_plan": "Resistance 3576 (20pts away), target toward 3547.",
       "risk": "Stoch=20 neutral on M30, manage position size.",
-      "matched_at": "Dec 30, 12:08AM"
+      "matched_at": "Dec 30, 12:08AM",
+      "closed_at": "Dec 30, 12:33AM"
     },
     {
       "ticket": "#18414",
@@ -3630,7 +3754,8 @@
       "volatility": "ATR=5.74 (low), off-session active.",
       "price_plan": "Resistance 3596 (40pts away), target toward 3538.",
       "risk": "Stoch=20 neutral on M30, manage position size.",
-      "matched_at": "Dec 29, 11:43PM"
+      "matched_at": "Dec 29, 11:43PM",
+      "closed_at": "Dec 30, 12:08AM"
     },
     {
       "ticket": "#18413",
@@ -3674,7 +3799,8 @@
       "volatility": "ATR=5.74 (low), off-session active.",
       "price_plan": "Resistance 3596 (40pts away), target toward 3538.",
       "risk": "Stoch=20 neutral on M30, manage position size.",
-      "matched_at": "Dec 29, 11:43PM"
+      "matched_at": "Dec 29, 11:43PM",
+      "closed_at": "Dec 30, 12:08AM"
     },
     {
       "ticket": "#18412",
@@ -3718,7 +3844,8 @@
       "volatility": "ATR=5.74 (low), off-session active.",
       "price_plan": "Resistance 3596 (40pts away), target toward 3538.",
       "risk": "Stoch=20 neutral on M30, manage position size.",
-      "matched_at": "Dec 29, 11:38PM"
+      "matched_at": "Dec 29, 11:38PM",
+      "closed_at": "Dec 30, 12:03AM"
     },
     {
       "ticket": "#18411",
@@ -3762,7 +3889,8 @@
       "volatility": "ATR=5.74 (low), off-session active.",
       "price_plan": "Resistance 3596 (40pts away), target toward 3538.",
       "risk": "Stoch=20 neutral on M30, manage position size.",
-      "matched_at": "Dec 29, 11:38PM"
+      "matched_at": "Dec 29, 11:38PM",
+      "closed_at": "Dec 30, 12:03AM"
     },
     {
       "ticket": "#18410",
@@ -3806,7 +3934,8 @@
       "volatility": "ATR=5.74 (low), off-session active.",
       "price_plan": "Resistance 3596 (40pts away), target toward 3538.",
       "risk": "Stoch=20 neutral on M30, manage position size.",
-      "matched_at": "Dec 29, 11:38PM"
+      "matched_at": "Dec 29, 11:38PM",
+      "closed_at": "Dec 30, 12:03AM"
     },
     {
       "ticket": "#18409",
@@ -3850,7 +3979,8 @@
       "volatility": "ATR=5.74 (low), off-session active.",
       "price_plan": "Resistance 3596 (40pts away), target toward 3538.",
       "risk": "Stoch=20 neutral on M30, manage position size.",
-      "matched_at": "Dec 29, 11:33PM"
+      "matched_at": "Dec 29, 11:33PM",
+      "closed_at": "Dec 29, 11:58PM"
     },
     {
       "ticket": "#18408",
@@ -3894,7 +4024,8 @@
       "volatility": "ATR=5.74 (low), off-session active.",
       "price_plan": "Resistance 3596 (40pts away), target toward 3538.",
       "risk": "Stoch=20 neutral on M30, manage position size.",
-      "matched_at": "Dec 29, 11:33PM"
+      "matched_at": "Dec 29, 11:33PM",
+      "closed_at": "Dec 29, 11:58PM"
     },
     {
       "ticket": "#18407",
@@ -3938,7 +4069,8 @@
       "volatility": "ATR=5.74 (low), off-session active.",
       "price_plan": "Resistance 3596 (40pts away), target toward 3538.",
       "risk": "Stoch=20 neutral on M30, manage position size.",
-      "matched_at": "Dec 29, 11:33PM"
+      "matched_at": "Dec 29, 11:33PM",
+      "closed_at": "Dec 29, 11:58PM"
     },
     {
       "ticket": "#18406",
@@ -3982,7 +4114,8 @@
       "volatility": "ATR=5.76 (low), off-session active.",
       "price_plan": "Resistance 3596 (40pts away), target toward 3538.",
       "risk": "Stoch=20 neutral on M30, manage position size.",
-      "matched_at": "Dec 29, 11:14PM"
+      "matched_at": "Dec 29, 11:14PM",
+      "closed_at": "Dec 29, 11:38PM"
     },
     {
       "ticket": "#18405",
@@ -4026,7 +4159,8 @@
       "volatility": "ATR=5.76 (low), off-session active.",
       "price_plan": "Resistance 3596 (40pts away), target toward 3538.",
       "risk": "Stoch=20 neutral on M30, manage position size.",
-      "matched_at": "Dec 29, 11:14PM"
+      "matched_at": "Dec 29, 11:14PM",
+      "closed_at": "Dec 29, 11:38PM"
     },
     {
       "ticket": "#18404",
@@ -4070,7 +4204,8 @@
       "volatility": "ATR=5.76 (low), off-session active.",
       "price_plan": "Resistance 3596 (40pts away), target toward 3538.",
       "risk": "Stoch=20 neutral on M30, manage position size.",
-      "matched_at": "Dec 29, 11:13PM"
+      "matched_at": "Dec 29, 11:13PM",
+      "closed_at": "Dec 29, 11:33PM"
     },
     {
       "ticket": "#18403",
@@ -4114,7 +4249,8 @@
       "volatility": "ATR=5.76 (low), off-session active.",
       "price_plan": "Resistance 3596 (40pts away), target toward 3538.",
       "risk": "Stoch=20 neutral on M30, manage position size.",
-      "matched_at": "Dec 29, 11:13PM"
+      "matched_at": "Dec 29, 11:13PM",
+      "closed_at": "Dec 29, 11:33PM"
     },
     {
       "ticket": "#18402",
@@ -4158,7 +4294,8 @@
       "volatility": "ATR=5.76 (low), off-session active.",
       "price_plan": "Resistance 3596 (40pts away), target toward 3538.",
       "risk": "Stoch=20 neutral on M30, manage position size.",
-      "matched_at": "Dec 29, 11:13PM"
+      "matched_at": "Dec 29, 11:13PM",
+      "closed_at": "Dec 29, 11:33PM"
     },
     {
       "ticket": "#18401",
@@ -4202,7 +4339,8 @@
       "volatility": "ATR=5.74 (low), off-session active.",
       "price_plan": "Resistance 3595 (40pts away), target toward 3537.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 11:08PM"
+      "matched_at": "Dec 29, 11:08PM",
+      "closed_at": "Dec 29, 11:28PM"
     },
     {
       "ticket": "#18400",
@@ -4246,7 +4384,8 @@
       "volatility": "ATR=5.74 (low), off-session active.",
       "price_plan": "Resistance 3595 (40pts away), target toward 3537.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 11:08PM"
+      "matched_at": "Dec 29, 11:08PM",
+      "closed_at": "Dec 29, 11:28PM"
     },
     {
       "ticket": "#18399",
@@ -4290,7 +4429,8 @@
       "volatility": "ATR=5.74 (low), off-session active.",
       "price_plan": "Resistance 3595 (40pts away), target toward 3537.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 11:08PM"
+      "matched_at": "Dec 29, 11:08PM",
+      "closed_at": "Dec 29, 11:28PM"
     },
     {
       "ticket": "#18398",
@@ -4339,7 +4479,8 @@
       "volatility": "ATR=5.76 (low), off-session active.",
       "price_plan": "Resistance 3596 (40pts away), target toward 3538.",
       "risk": "Stoch=20 neutral on M30, manage position size.",
-      "matched_at": "Dec 29, 11:03PM"
+      "matched_at": "Dec 29, 11:03PM",
+      "closed_at": "Dec 29, 11:03PM"
     },
     {
       "ticket": "#18397",
@@ -4388,7 +4529,8 @@
       "volatility": "ATR=5.76 (low), off-session active.",
       "price_plan": "Resistance 3596 (40pts away), target toward 3538.",
       "risk": "Stoch=20 neutral on M30, manage position size.",
-      "matched_at": "Dec 29, 11:03PM"
+      "matched_at": "Dec 29, 11:03PM",
+      "closed_at": "Dec 29, 11:03PM"
     },
     {
       "ticket": "#18396",
@@ -4437,7 +4579,8 @@
       "volatility": "ATR=5.76 (low), off-session active.",
       "price_plan": "Resistance 3596 (40pts away), target toward 3538.",
       "risk": "Stoch=20 neutral on M30, manage position size.",
-      "matched_at": "Dec 29, 11:03PM"
+      "matched_at": "Dec 29, 11:03PM",
+      "closed_at": "Dec 29, 11:03PM"
     },
     {
       "ticket": "#18395",
@@ -4491,7 +4634,8 @@
       "volatility": "ATR=5.69 (low), off-session active.",
       "price_plan": "Resistance 3596 (40pts away), target toward 3538.",
       "risk": "Stoch=21 neutral on M30, manage position size.",
-      "matched_at": "Dec 29, 10:58PM"
+      "matched_at": "Dec 29, 10:58PM",
+      "closed_at": "Dec 29, 10:58PM"
     },
     {
       "ticket": "#18394",
@@ -4540,7 +4684,8 @@
       "volatility": "ATR=5.69 (low), off-session active.",
       "price_plan": "Resistance 3596 (40pts away), target toward 3538.",
       "risk": "Stoch=21 neutral on M30, manage position size.",
-      "matched_at": "Dec 29, 10:58PM"
+      "matched_at": "Dec 29, 10:58PM",
+      "closed_at": "Dec 29, 10:58PM"
     },
     {
       "ticket": "#18393",
@@ -4589,7 +4734,8 @@
       "volatility": "ATR=5.69 (low), off-session active.",
       "price_plan": "Resistance 3596 (40pts away), target toward 3538.",
       "risk": "Stoch=21 neutral on M30, manage position size.",
-      "matched_at": "Dec 29, 10:58PM"
+      "matched_at": "Dec 29, 10:58PM",
+      "closed_at": "Dec 29, 10:58PM"
     },
     {
       "ticket": "#18392",
@@ -4638,7 +4784,8 @@
       "volatility": "ATR=5.66 (low), off-session active.",
       "price_plan": "Resistance 3596 (40pts away), target toward 3538.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 10:53PM"
+      "matched_at": "Dec 29, 10:53PM",
+      "closed_at": "Dec 29, 10:53PM"
     },
     {
       "ticket": "#18391",
@@ -4682,7 +4829,8 @@
       "volatility": "ATR=5.66 (low), off-session active.",
       "price_plan": "Resistance 3596 (40pts away), target toward 3538.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 10:53PM"
+      "matched_at": "Dec 29, 10:53PM",
+      "closed_at": "Dec 29, 11:13PM"
     },
     {
       "ticket": "#18390",
@@ -4726,7 +4874,8 @@
       "volatility": "ATR=6.91 (low), off-session active.",
       "price_plan": "Resistance 3594 (40pts away), target toward 3536.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 10:39PM"
+      "matched_at": "Dec 29, 10:39PM",
+      "closed_at": "Dec 29, 10:58PM"
     },
     {
       "ticket": "#18389",
@@ -4770,7 +4919,8 @@
       "volatility": "ATR=6.91 (low), off-session active.",
       "price_plan": "Resistance 3593 (40pts away), target toward 3535.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 10:38PM"
+      "matched_at": "Dec 29, 10:38PM",
+      "closed_at": "Dec 29, 10:58PM"
     },
     {
       "ticket": "#18388",
@@ -4814,7 +4964,8 @@
       "volatility": "ATR=6.91 (low), off-session active.",
       "price_plan": "Resistance 3593 (40pts away), target toward 3535.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 10:38PM"
+      "matched_at": "Dec 29, 10:38PM",
+      "closed_at": "Dec 29, 10:58PM"
     },
     {
       "ticket": "#18387",
@@ -4858,7 +5009,8 @@
       "volatility": "ATR=6.91 (low), off-session active.",
       "price_plan": "Resistance 3593 (40pts away), target toward 3535.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 10:38PM"
+      "matched_at": "Dec 29, 10:38PM",
+      "closed_at": "Dec 29, 10:53PM"
     },
     {
       "ticket": "#18386",
@@ -4902,7 +5054,8 @@
       "volatility": "ATR=6.90 (low), off-session active.",
       "price_plan": "Resistance 3592 (40pts away), target toward 3534.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 10:33PM"
+      "matched_at": "Dec 29, 10:33PM",
+      "closed_at": "Dec 29, 10:53PM"
     },
     {
       "ticket": "#18385",
@@ -4946,7 +5099,8 @@
       "volatility": "ATR=6.90 (low), off-session active.",
       "price_plan": "Resistance 3592 (40pts away), target toward 3534.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 10:33PM"
+      "matched_at": "Dec 29, 10:33PM",
+      "closed_at": "Dec 29, 10:53PM"
     },
     {
       "ticket": "#18384",
@@ -4984,7 +5138,8 @@
       "rsi": "RSI(M30)=13",
       "volatility": "ATR=6.90 (low), off-session active.",
       "price_plan": "Resistance 3592 (40pts away), target toward 3534.",
-      "risk": "oversold on M30, manage position size."
+      "risk": "oversold on M30, manage position size.",
+      "closed_at": "Dec 29, 10:38PM"
     },
     {
       "ticket": "#18383",
@@ -5028,7 +5183,8 @@
       "volatility": "ATR=6.85 (low), off-session active.",
       "price_plan": "Resistance 3593 (40pts away), target toward 3535.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 10:28PM"
+      "matched_at": "Dec 29, 10:28PM",
+      "closed_at": "Dec 29, 10:48PM"
     },
     {
       "ticket": "#18382",
@@ -5072,7 +5228,8 @@
       "volatility": "ATR=6.85 (low), off-session active.",
       "price_plan": "Resistance 3593 (40pts away), target toward 3535.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 10:28PM"
+      "matched_at": "Dec 29, 10:28PM",
+      "closed_at": "Dec 29, 10:48PM"
     },
     {
       "ticket": "#18381",
@@ -5116,7 +5273,8 @@
       "volatility": "ATR=6.85 (low), off-session active.",
       "price_plan": "Resistance 3593 (40pts away), target toward 3535.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 10:28PM"
+      "matched_at": "Dec 29, 10:28PM",
+      "closed_at": "Dec 29, 10:28PM"
     },
     {
       "ticket": "#18380",
@@ -5160,7 +5318,8 @@
       "volatility": "ATR=6.86 (low), off-session active.",
       "price_plan": "Resistance 3593 (40pts away), target toward 3535.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 10:23PM"
+      "matched_at": "Dec 29, 10:23PM",
+      "closed_at": "Dec 29, 10:23PM"
     },
     {
       "ticket": "#18379",
@@ -5204,7 +5363,8 @@
       "volatility": "ATR=6.86 (low), off-session active.",
       "price_plan": "Resistance 3593 (40pts away), target toward 3535.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 10:23PM"
+      "matched_at": "Dec 29, 10:23PM",
+      "closed_at": "Dec 29, 10:23PM"
     },
     {
       "ticket": "#18378",
@@ -5248,7 +5408,8 @@
       "volatility": "ATR=6.86 (low), off-session active.",
       "price_plan": "Resistance 3593 (40pts away), target toward 3535.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 10:23PM"
+      "matched_at": "Dec 29, 10:23PM",
+      "closed_at": "Dec 29, 10:23PM"
     },
     {
       "ticket": "#18377",
@@ -5297,7 +5458,8 @@
       "volatility": "ATR=6.78 (low), off-session active.",
       "price_plan": "Resistance 3595 (40pts away), target toward 3537.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 10:18PM"
+      "matched_at": "Dec 29, 10:18PM",
+      "closed_at": "Dec 29, 10:18PM"
     },
     {
       "ticket": "#18376",
@@ -5346,7 +5508,8 @@
       "volatility": "ATR=6.78 (low), off-session active.",
       "price_plan": "Resistance 3595 (40pts away), target toward 3537.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 10:18PM"
+      "matched_at": "Dec 29, 10:18PM",
+      "closed_at": "Dec 29, 10:28PM"
     },
     {
       "ticket": "#18375",
@@ -5390,7 +5553,8 @@
       "volatility": "ATR=6.78 (low), off-session active.",
       "price_plan": "Resistance 3595 (40pts away), target toward 3537.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 10:18PM"
+      "matched_at": "Dec 29, 10:18PM",
+      "closed_at": "Dec 29, 10:18PM"
     },
     {
       "ticket": "#18374",
@@ -5439,7 +5603,8 @@
       "volatility": "ATR=7.91 (low), off-session active.",
       "price_plan": "Resistance 3596 (40pts away), target toward 3538.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 10:13PM"
+      "matched_at": "Dec 29, 10:13PM",
+      "closed_at": "Dec 29, 10:18PM"
     },
     {
       "ticket": "#18373",
@@ -5488,7 +5653,8 @@
       "volatility": "ATR=7.91 (low), off-session active.",
       "price_plan": "Resistance 3596 (40pts away), target toward 3538.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 10:13PM"
+      "matched_at": "Dec 29, 10:13PM",
+      "closed_at": "Dec 29, 10:18PM"
     },
     {
       "ticket": "#18372",
@@ -5532,7 +5698,8 @@
       "volatility": "ATR=7.91 (low), off-session active.",
       "price_plan": "Resistance 3596 (40pts away), target toward 3538.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 10:13PM"
+      "matched_at": "Dec 29, 10:13PM",
+      "closed_at": "Dec 29, 10:13PM"
     },
     {
       "ticket": "#18371",
@@ -5581,7 +5748,8 @@
       "volatility": "ATR=7.91 (low), off-session active.",
       "price_plan": "Resistance 3595 (40pts away), target toward 3537.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 10:08PM"
+      "matched_at": "Dec 29, 10:08PM",
+      "closed_at": "Dec 29, 10:28PM"
     },
     {
       "ticket": "#18370",
@@ -5625,7 +5793,8 @@
       "volatility": "ATR=7.91 (low), off-session active.",
       "price_plan": "Resistance 3595 (40pts away), target toward 3537.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 10:08PM"
+      "matched_at": "Dec 29, 10:08PM",
+      "closed_at": "Dec 29, 10:28PM"
     },
     {
       "ticket": "#18369",
@@ -5669,7 +5838,8 @@
       "volatility": "ATR=7.91 (low), off-session active.",
       "price_plan": "Resistance 3595 (40pts away), target toward 3537.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 10:08PM"
+      "matched_at": "Dec 29, 10:08PM",
+      "closed_at": "Dec 29, 10:08PM"
     },
     {
       "ticket": "#18368",
@@ -5723,7 +5893,8 @@
       "volatility": "ATR=7.96 (low), US active.",
       "price_plan": "Resistance 3598 (40pts away), target toward 3540.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 10:03PM"
+      "matched_at": "Dec 29, 10:03PM",
+      "closed_at": "Dec 29, 10:03PM"
     },
     {
       "ticket": "#18367",
@@ -5772,7 +5943,8 @@
       "volatility": "ATR=7.96 (low), US active.",
       "price_plan": "Resistance 3598 (40pts away), target toward 3540.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 10:03PM"
+      "matched_at": "Dec 29, 10:03PM",
+      "closed_at": "Dec 29, 10:03PM"
     },
     {
       "ticket": "#18366",
@@ -5821,7 +5993,8 @@
       "volatility": "ATR=7.96 (low), US active.",
       "price_plan": "Resistance 3598 (40pts away), target toward 3540.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 10:03PM"
+      "matched_at": "Dec 29, 10:03PM",
+      "closed_at": "Dec 29, 10:03PM"
     },
     {
       "ticket": "#18365",
@@ -5859,7 +6032,8 @@
       "rsi": "RSI(M30)=14",
       "volatility": "ATR=7.91 (low), US active.",
       "price_plan": "Resistance 3598 (40pts away), target toward 3540.",
-      "risk": "oversold on M30, manage position size."
+      "risk": "oversold on M30, manage position size.",
+      "closed_at": "Dec 29, 10:03PM"
     },
     {
       "ticket": "#18364",
@@ -5913,7 +6087,8 @@
       "volatility": "ATR=7.91 (low), US active.",
       "price_plan": "Resistance 3598 (40pts away), target toward 3540.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 09:58PM"
+      "matched_at": "Dec 29, 09:58PM",
+      "closed_at": "Dec 29, 09:58PM"
     },
     {
       "ticket": "#18363",
@@ -5962,7 +6137,8 @@
       "volatility": "ATR=7.91 (low), US active.",
       "price_plan": "Resistance 3598 (40pts away), target toward 3540.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 09:58PM"
+      "matched_at": "Dec 29, 09:58PM",
+      "closed_at": "Dec 29, 09:58PM"
     },
     {
       "ticket": "#18362",
@@ -6006,7 +6182,8 @@
       "volatility": "ATR=7.68 (low), US active.",
       "price_plan": "Resistance 3596 (40pts away), target toward 3538.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 09:53PM"
+      "matched_at": "Dec 29, 09:53PM",
+      "closed_at": "Dec 29, 10:13PM"
     },
     {
       "ticket": "#18361",
@@ -6050,7 +6227,8 @@
       "volatility": "ATR=7.68 (low), US active.",
       "price_plan": "Resistance 3596 (40pts away), target toward 3538.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 09:53PM"
+      "matched_at": "Dec 29, 09:53PM",
+      "closed_at": "Dec 29, 10:13PM"
     },
     {
       "ticket": "#18360",
@@ -6094,7 +6272,8 @@
       "volatility": "ATR=7.68 (low), US active.",
       "price_plan": "Resistance 3596 (40pts away), target toward 3538.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 09:53PM"
+      "matched_at": "Dec 29, 09:53PM",
+      "closed_at": "Dec 29, 09:53PM"
     },
     {
       "ticket": "#18359",
@@ -6138,7 +6317,8 @@
       "volatility": "ATR=7.69 (low), US active.",
       "price_plan": "Resistance 3594 (40pts away), target toward 3536.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 09:48PM"
+      "matched_at": "Dec 29, 09:48PM",
+      "closed_at": "Dec 29, 09:53PM"
     },
     {
       "ticket": "#18358",
@@ -6182,7 +6362,8 @@
       "volatility": "ATR=7.69 (low), US active.",
       "price_plan": "Resistance 3594 (40pts away), target toward 3536.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 09:48PM"
+      "matched_at": "Dec 29, 09:48PM",
+      "closed_at": "Dec 29, 09:53PM"
     },
     {
       "ticket": "#18357",
@@ -6226,7 +6407,8 @@
       "volatility": "ATR=7.69 (low), US active.",
       "price_plan": "Resistance 3594 (40pts away), target toward 3536.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 09:48PM"
+      "matched_at": "Dec 29, 09:48PM",
+      "closed_at": "Dec 29, 09:53PM"
     },
     {
       "ticket": "#18356",
@@ -6270,7 +6452,8 @@
       "volatility": "ATR=8.04 (low), US active.",
       "price_plan": "Resistance 3596 (40pts away), target toward 3538.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 09:43PM"
+      "matched_at": "Dec 29, 09:43PM",
+      "closed_at": "Dec 29, 09:53PM"
     },
     {
       "ticket": "#18355",
@@ -6314,7 +6497,8 @@
       "volatility": "ATR=8.06 (low), US active.",
       "price_plan": "Resistance 3595 (40pts away), target toward 3537.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 09:28PM"
+      "matched_at": "Dec 29, 09:28PM",
+      "closed_at": "Dec 29, 09:48PM"
     },
     {
       "ticket": "#18354",
@@ -6358,7 +6542,8 @@
       "volatility": "ATR=8.06 (low), US active.",
       "price_plan": "Resistance 3595 (40pts away), target toward 3537.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 09:28PM"
+      "matched_at": "Dec 29, 09:28PM",
+      "closed_at": "Dec 29, 09:48PM"
     },
     {
       "ticket": "#18353",
@@ -6402,7 +6587,8 @@
       "volatility": "ATR=8.06 (low), US active.",
       "price_plan": "Resistance 3595 (40pts away), target toward 3537.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 09:28PM"
+      "matched_at": "Dec 29, 09:28PM",
+      "closed_at": "Dec 29, 09:48PM"
     },
     {
       "ticket": "#18352",
@@ -6446,7 +6632,8 @@
       "volatility": "ATR=7.99 (low), US active.",
       "price_plan": "Resistance 3594 (40pts away), target toward 3536.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 09:23PM"
+      "matched_at": "Dec 29, 09:23PM",
+      "closed_at": "Dec 29, 09:43PM"
     },
     {
       "ticket": "#18351",
@@ -6490,7 +6677,8 @@
       "volatility": "ATR=7.99 (low), US active.",
       "price_plan": "Resistance 3594 (40pts away), target toward 3536.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 09:23PM"
+      "matched_at": "Dec 29, 09:23PM",
+      "closed_at": "Dec 29, 09:43PM"
     },
     {
       "ticket": "#18350",
@@ -6534,7 +6722,8 @@
       "volatility": "ATR=7.99 (low), US active.",
       "price_plan": "Resistance 3594 (40pts away), target toward 3536.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 09:23PM"
+      "matched_at": "Dec 29, 09:23PM",
+      "closed_at": "Dec 29, 09:23PM"
     },
     {
       "ticket": "#18349",
@@ -6578,7 +6767,8 @@
       "volatility": "ATR=7.96 (low), US active.",
       "price_plan": "Resistance 3594 (40pts away), target toward 3536.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 09:21PM"
+      "matched_at": "Dec 29, 09:21PM",
+      "closed_at": "Dec 29, 09:43PM"
     },
     {
       "ticket": "#18348",
@@ -6622,7 +6812,8 @@
       "volatility": "ATR=7.96 (low), US active.",
       "price_plan": "Resistance 3594 (40pts away), target toward 3536.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 09:21PM"
+      "matched_at": "Dec 29, 09:21PM",
+      "closed_at": "Dec 29, 09:43PM"
     },
     {
       "ticket": "#18347",
@@ -6666,7 +6857,8 @@
       "volatility": "ATR=7.96 (low), US active.",
       "price_plan": "Resistance 3594 (40pts away), target toward 3536.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 09:21PM"
+      "matched_at": "Dec 29, 09:21PM",
+      "closed_at": "Dec 29, 09:21PM"
     },
     {
       "ticket": "#18346",
@@ -6715,7 +6907,8 @@
       "volatility": "ATR=7.96 (low), US active.",
       "price_plan": "Resistance 3594 (40pts away), target toward 3536.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 09:18PM"
+      "matched_at": "Dec 29, 09:18PM",
+      "closed_at": "Dec 29, 09:18PM"
     },
     {
       "ticket": "#18345",
@@ -6764,7 +6957,8 @@
       "volatility": "ATR=7.96 (low), US active.",
       "price_plan": "Resistance 3594 (40pts away), target toward 3536.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 09:18PM"
+      "matched_at": "Dec 29, 09:18PM",
+      "closed_at": "Dec 29, 09:18PM"
     },
     {
       "ticket": "#18344",
@@ -6808,7 +7002,8 @@
       "volatility": "ATR=7.96 (low), US active.",
       "price_plan": "Resistance 3594 (40pts away), target toward 3536.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 09:18PM"
+      "matched_at": "Dec 29, 09:18PM",
+      "closed_at": "Dec 29, 09:38PM"
     },
     {
       "ticket": "#18343",
@@ -6862,63 +7057,10 @@
       "volatility": "ATR=8.62 (low), US active.",
       "price_plan": "Resistance 3595 (40pts away), target toward 3537.",
       "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 09:13PM"
-    },
-    {
-      "ticket": "#18342",
-      "symbol": "XAUUSD",
-      "order_type": "SELL LIMIT",
-      "status": "Closed",
-      "entry_matched": true,
-      "grade": "A+",
-      "total_pips": "+0.0",
-      "entry": "3555.76",
-      "tp1": "3552.76",
-      "tp1_hit": true,
-      "tp2": "3550.76",
-      "tp2_hit": true,
-      "tp3": "3547.26",
-      "tp3_hit": false,
-      "sl": "3555.76",
-      "timeframe": "M30",
-      "created_at": "Dec 29, 09:08PM",
-      "timeline": [
-        {
-          "event": "Signal Created",
-          "time": "Dec 29, 09:08PM",
-          "pips": ""
-        },
-        {
-          "event": "Entry Matched",
-          "time": "Dec 29, 09:13PM",
-          "pips": ""
-        },
-        {
-          "event": "TP1 Hit (SL -> BE)",
-          "time": "Dec 29, 09:13PM",
-          "pips": ""
-        },
-        {
-          "event": "TP2 Hit",
-          "time": "Dec 29, 09:13PM",
-          "pips": ""
-        },
-        {
-          "event": "Closed at BE",
-          "time": "Dec 29, 09:13PM",
-          "pips": "0 Pips"
-        }
-      ],
-      "ai_summary": "M30 price below EMA100 by 51.15, SELL structure intact.",
-      "structure_trend": "M30 price below EMA100 by 51.15, SELL structure intact.",
-      "macd": "MACD(M15) negative",
-      "rsi": "RSI(M30)=14",
-      "volatility": "ATR=8.62 (low), US active.",
-      "price_plan": "Resistance 3595 (40pts away), target toward 3537.",
-      "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 09:13PM"
+      "matched_at": "Dec 29, 09:13PM",
+      "closed_at": "Dec 29, 09:13PM"
     }
   ],
   "timezone": "Africa/Lagos (WAT, UTC+1)",
-  "live_price": 3534.68
+  "live_price": 3532.35
 }
