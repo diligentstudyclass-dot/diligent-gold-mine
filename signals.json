@@ -1,6 +1,6 @@
 {
   "app_name": "DILIGENT GOLD MINE",
-  "last_updated": "2026-12-30T12:53:08.518279+01:00",
+  "last_updated": "2026-12-30T13:03:15.923768+01:00",
   "performance_overview": {
     "total_signals": 147,
     "win_rate": "56.0%",
@@ -15,12 +15,12 @@
       "status": "Running",
       "entry_matched": true,
       "grade": "A",
-      "total_pips": "+30.0",
+      "total_pips": "+50.0",
       "entry": "3540.37",
       "tp1": "3537.37",
       "tp1_hit": true,
       "tp2": "3535.37",
-      "tp2_hit": false,
+      "tp2_hit": true,
       "tp3": "3531.77",
       "tp3_hit": false,
       "sl": "3540.37",
@@ -41,6 +41,11 @@
           "event": "TP1 Hit",
           "time": "Dec 30, 12:53PM",
           "pips": "+30 Pips"
+        },
+        {
+          "event": "TP2 Hit",
+          "time": "Dec 30, 01:03PM",
+          "pips": "+50 Pips"
         }
       ],
       "ai_summary": "M15 price below EMA100 by 21.91, SELL structure intact.",
@@ -59,12 +64,12 @@
       "status": "Running",
       "entry_matched": true,
       "grade": "A",
-      "total_pips": "+30.0",
+      "total_pips": "+50.0",
       "entry": "3539.82",
       "tp1": "3536.82",
       "tp1_hit": true,
       "tp2": "3534.82",
-      "tp2_hit": false,
+      "tp2_hit": true,
       "tp3": "3530.82",
       "tp3_hit": false,
       "sl": "3539.82",
@@ -85,6 +90,11 @@
           "event": "TP1 Hit",
           "time": "Dec 30, 12:53PM",
           "pips": "+30 Pips"
+        },
+        {
+          "event": "TP2 Hit",
+          "time": "Dec 30, 01:03PM",
+          "pips": "+50 Pips"
         }
       ],
       "ai_summary": "M15 price below EMA100 by 19.19, SELL structure intact.",
@@ -103,12 +113,12 @@
       "status": "Running",
       "entry_matched": true,
       "grade": "A",
-      "total_pips": "+30.0",
+      "total_pips": "+50.0",
       "entry": "3541.72",
       "tp1": "3538.72",
       "tp1_hit": true,
       "tp2": "3536.72",
-      "tp2_hit": false,
+      "tp2_hit": true,
       "tp3": "3533.12",
       "tp3_hit": false,
       "sl": "3541.72",
@@ -129,6 +139,11 @@
           "event": "TP1 Hit",
           "time": "Dec 30, 12:53PM",
           "pips": "+30 Pips"
+        },
+        {
+          "event": "TP2 Hit",
+          "time": "Dec 30, 01:03PM",
+          "pips": "+50 Pips"
         }
       ],
       "ai_summary": "M15 price below EMA100 by 19.19, SELL structure intact.",
@@ -6897,5 +6912,5 @@
     }
   ],
   "timezone": "Africa/Lagos (WAT, UTC+1)",
-  "live_price": 3537.89
+  "live_price": 3536.28
 }
