@@ -1,22 +1,23 @@
 name: diligent_gold_mine
-description: Free XAUUSD Gold Trading Signals App
+description: DILIGENT GOLD MINE - Autonomous XAUUSD Live Trading Signals & Alerts
 publish_to: 'none'
-version: 1.0.6+7
+version: 1.0.7+8
 
 environment:
-  sdk: '>=3.0.0 <4.0.0'
+  sdk: '>=3.2.0 <4.0.0'
 
 dependencies:
   flutter:
     sdk: flutter
-  http: ^1.2.0
-  url_launcher: ^6.2.5
-  flutter_local_notifications: ^17.2.2
-  shared_preferences: ^2.3.2
+  http: ^1.2.1
+  url_launcher: ^6.2.6
+  flutter_local_notifications: ^17.1.2
+  shared_preferences: ^2.2.3
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  flutter_lints: ^3.0.0
 
 flutter:
   uses-material-design: true
