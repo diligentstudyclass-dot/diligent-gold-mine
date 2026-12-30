@@ -80,6 +80,33 @@ def fetch_yahoo_ohlc(symbol, interval="1m", range_str="5d"):
     return [], None
 
 
+def fetch_binance_paxg_ohlc(interval="1m", limit=1000):
+    endpoints = (
+        f"https://data-api.binance.vision/api/v3/klines?symbol=PAXGUSDT&interval={interval}&limit={limit}",
+        f"https://api.binance.com/api/v3/klines?symbol=PAXGUSDT&interval={interval}&limit={limit}",
+    )
+    for url in endpoints:
+        req = urllib.request.Request(url, headers=HEADERS)
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                rows = json.loads(resp.read().decode("utf-8"))
+            if isinstance(rows, list) and rows:
+                candles = []
+                for r in rows:
+                    candles.append({
+                        "t": int(r[0] // 1000),
+                        "o": float(r[1]),
+                        "h": float(r[2]),
+                        "l": float(r[3]),
+                        "c": float(r[4]),
+                    })
+                if candles:
+                    return candles, candles[-1]["c"]
+        except Exception:
+            continue
+    return [], None
+
+
 def resample_candles(candles_1m, step_mins):
     if not candles_1m:
         return []
@@ -114,9 +141,16 @@ def resample_candles(candles_1m, step_mins):
 def get_spot_calibrated_data():
     spot_live = fetch_swissquote_spot()
 
-    raw_1m, fut_live = fetch_yahoo_ohlc("GC=F", "1m", "5d")
+    source_name = "yahoo_gcf"
+    raw_1m, ref_price = fetch_yahoo_ohlc("GC=F", "1m", "5d")
+
     if not raw_1m:
-        raw_1m, fut_live = fetch_yahoo_ohlc("XAUUSD=X", "1m", "5d")
+        source_name = "yahoo_xauusd"
+        raw_1m, ref_price = fetch_yahoo_ohlc("XAUUSD=X", "1m", "5d")
+
+    if not raw_1m:
+        source_name = "binance_paxg"
+        raw_1m, ref_price = fetch_binance_paxg_ohlc("1m", 1000)
 
     if not raw_1m:
         if spot_live:
@@ -124,18 +158,19 @@ def get_spot_calibrated_data():
             fallback_bar = [{"t": now_ts, "o": spot_live, "h": spot_live, "l": spot_live, "c": spot_live}]
             return {
                 "m1": fallback_bar,
-                "m5": [],
-                "m15": [],
-                "m30": [],
+                "m5": fallback_bar,
+                "m15": fallback_bar,
+                "m30": fallback_bar,
                 "live_spot": spot_live,
                 "candles_ok": False,
+                "source": "spot_only",
             }
         return None
 
-    ref_fut = fut_live if fut_live else raw_1m[-1]["c"]
+    ref_px = ref_price if ref_price else raw_1m[-1]["c"]
     basis_offset = 0.0
-    if spot_live and abs(ref_fut - spot_live) < 80.0:
-        basis_offset = ref_fut - spot_live
+    if spot_live and abs(ref_px - spot_live) < 120.0:
+        basis_offset = ref_px - spot_live
 
     m1 = []
     for bar in raw_1m:
@@ -162,7 +197,8 @@ def get_spot_calibrated_data():
         "m15": m15,
         "m30": m30,
         "live_spot": round(spot_live, 2) if spot_live else m1[-1]["c"],
-        "candles_ok": True,
+        "candles_ok": len(m1) >= 30,
+        "source": source_name,
     }
 
 
@@ -319,13 +355,58 @@ def main():
         return
 
     m1 = market["m1"]
+    m5 = market["m5"] or m1
+    m15 = market["m15"] or m1
+    m30 = market["m30"] or m1
+
     c1 = [b["c"] for b in m1]
     h1 = [b["h"] for b in m1]
     l1 = [b["l"] for b in m1]
 
+    c5, h5, l5 = [b["c"] for b in m5], [b["h"] for b in m5], [b["l"] for b in m5]
+    c15, h15, l15 = [b["c"] for b in m15], [b["h"] for b in m15], [b["l"] for b in m15]
+    c30, h30, l30 = [b["c"] for b in m30], [b["h"] for b in m30], [b["l"] for b in m30]
+
     current_price = market["live_spot"]
     window_high = round(max(h1[-6:]), 2)
     window_low = round(min(l1[-6:]), 2)
+
+    ema100_m30 = calc_ema(c30, 100)
+    ema100_m15 = calc_ema(c15, 100)
+
+    macd_m30_pos = calc_macd_positive(c30)
+    macd_m15_pos = calc_macd_positive(c15)
+    macd_m5_pos = calc_macd_positive(c5)
+    macd_m1_pos = calc_macd_positive(c1)
+
+    rsi_m30 = calc_rsi(c30, 14)
+    rsi_m15 = calc_rsi(c15, 14)
+    rsi_m5 = calc_rsi(c5, 14)
+    rsi_m1 = calc_rsi(c1, 14)
+
+    # Always write candles.json whenever market data is available
+    candles_payload = {
+        "symbol": "XAUUSD",
+        "source": market.get("source", "unknown"),
+        "last_updated": now_wat.isoformat(),
+        "live_price": current_price,
+        "confluence": {
+            "ema100_m30": round(ema100_m30, 2),
+            "ema100_m15": round(ema100_m15, 2),
+            "macd_m30": "positive" if macd_m30_pos else "negative",
+            "macd_m15": "positive" if macd_m15_pos else "negative",
+            "rsi_m30": rsi_m30,
+            "rsi_m15": rsi_m15,
+        },
+        "candles": {
+            "1M": m1[-120:],
+            "5M": m5[-120:],
+            "15M": m15[-120:],
+            "30M": m30[-120:],
+        },
+    }
+    with open(CANDLES_FILE, "w", encoding="utf-8") as cf:
+        json.dump(candles_payload, cf, separators=(",", ":"))
 
     # 1. Update lifecycle of existing Active / Running signals
     for sig in signals:
@@ -461,57 +542,13 @@ def main():
             if tl:
                 sig["closed_at"] = tl[-1].get("time", sig.get("created_at", ""))
 
-    # 2. Generate new signals & export candles.json when full candle history is available
+    # 2. Generate new signals when full candle history is available
     if market.get("candles_ok"):
-        m5 = market["m5"] or m1
-        m15 = market["m15"] or m1
-        m30 = market["m30"] or m1
-
-        c5, h5, l5 = [b["c"] for b in m5], [b["h"] for b in m5], [b["l"] for b in m5]
-        c15, h15, l15 = [b["c"] for b in m15], [b["h"] for b in m15], [b["l"] for b in m15]
-        c30, h30, l30 = [b["c"] for b in m30], [b["h"] for b in m30], [b["l"] for b in m30]
-
-        ema100_m30 = calc_ema(c30, 100)
-        ema100_m15 = calc_ema(c15, 100)
-
-        macd_m30_pos = calc_macd_positive(c30)
-        macd_m15_pos = calc_macd_positive(c15)
-        macd_m5_pos = calc_macd_positive(c5)
-        macd_m1_pos = calc_macd_positive(c1)
-
-        rsi_m30 = calc_rsi(c30, 14)
-        rsi_m15 = calc_rsi(c15, 14)
-        rsi_m5 = calc_rsi(c5, 14)
-        rsi_m1 = calc_rsi(c1, 14)
-
         stoch_m30 = calc_stochastic(c30, h30, l30, 14)
         stoch_m15 = calc_stochastic(c15, h15, l15, 14)
         stoch_m1 = calc_stochastic(c1, h1, l1, 14)
         cci_m15 = calc_cci(c15, h15, l15, 20)
         atr_m15 = calc_atr(c15, h15, l15, 14)
-
-        # Export candles.json for Flutter Chart Screen (last 120 bars per timeframe)
-        candles_payload = {
-            "symbol": "XAUUSD",
-            "last_updated": now_wat.isoformat(),
-            "live_price": current_price,
-            "confluence": {
-                "ema100_m30": round(ema100_m30, 2),
-                "ema100_m15": round(ema100_m15, 2),
-                "macd_m30": "positive" if macd_m30_pos else "negative",
-                "macd_m15": "positive" if macd_m15_pos else "negative",
-                "rsi_m30": rsi_m30,
-                "rsi_m15": rsi_m15,
-            },
-            "candles": {
-                "1M": m1[-120:],
-                "5M": m5[-120:],
-                "15M": m15[-120:],
-                "30M": m30[-120:],
-            },
-        }
-        with open(CANDLES_FILE, "w", encoding="utf-8") as cf:
-            json.dump(candles_payload, cf, separators=(",", ":"))
 
         active_signals = [s for s in signals if s.get("status") in ("Active", "Running")]
         active_count = len(active_signals)
