@@ -1,6 +1,6 @@
 {
   "app_name": "DILIGENT GOLD MINE",
-  "last_updated": "2026-12-30T03:28:24.769098+01:00",
+  "last_updated": "2026-12-30T03:33:19.246553+01:00",
   "performance_overview": {
     "total_signals": 148,
     "win_rate": "51.4%",
@@ -12,8 +12,8 @@
       "ticket": "#18444",
       "symbol": "XAUUSD",
       "order_type": "SELL STOP",
-      "status": "Active",
-      "entry_matched": false,
+      "status": "Running",
+      "entry_matched": true,
       "grade": "A",
       "total_pips": "+0.0",
       "entry": "3551.61",
@@ -31,6 +31,11 @@
           "event": "Signal Created",
           "time": "Dec 30, 03:28AM",
           "pips": ""
+        },
+        {
+          "event": "Entry Matched",
+          "time": "Dec 30, 03:33AM",
+          "pips": ""
         }
       ],
       "ai_summary": "M15 price below EMA100 by 22.10, SELL structure intact.",
@@ -39,14 +44,15 @@
       "rsi": "RSI(M15)=51",
       "volatility": "ATR=6.82 (low), Asian session.",
       "price_plan": "Resistance 3560 (7pts away), target toward 3544.",
-      "risk": "Stoch=73 neutral on M30, CCI extreme on M15, manage position size."
+      "risk": "Stoch=73 neutral on M30, CCI extreme on M15, manage position size.",
+      "matched_at": "Dec 30, 03:33AM"
     },
     {
       "ticket": "#18443",
       "symbol": "XAUUSD",
       "order_type": "SELL LIMIT",
-      "status": "Active",
-      "entry_matched": false,
+      "status": "Running",
+      "entry_matched": true,
       "grade": "A",
       "total_pips": "+0.0",
       "entry": "3553.51",
@@ -64,6 +70,11 @@
           "event": "Signal Created",
           "time": "Dec 30, 03:28AM",
           "pips": ""
+        },
+        {
+          "event": "Entry Matched",
+          "time": "Dec 30, 03:33AM",
+          "pips": ""
         }
       ],
       "ai_summary": "M15 price below EMA100 by 22.10, SELL structure intact.",
@@ -72,7 +83,8 @@
       "rsi": "RSI(M15)=51",
       "volatility": "ATR=6.82 (low), Asian session.",
       "price_plan": "Resistance 3560 (7pts away), target toward 3544.",
-      "risk": "Stoch=73 neutral on M30, CCI extreme on M15, manage position size."
+      "risk": "Stoch=73 neutral on M30, CCI extreme on M15, manage position size.",
+      "matched_at": "Dec 30, 03:33AM"
     },
     {
       "ticket": "#18442",
@@ -6863,5 +6875,5 @@
     }
   ],
   "timezone": "Africa/Lagos (WAT, UTC+1)",
-  "live_price": 3553.11
+  "live_price": 3552.6
 }
