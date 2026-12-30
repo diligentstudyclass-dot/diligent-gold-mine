@@ -2,9 +2,30 @@ import os
 import re
 from PIL import Image, ImageDraw
 
+# 1. Guarantee INTERNET & ACCESS_NETWORK_STATE permissions in AndroidManifest.xml for release APKs
+manifest_path = "android/app/src/main/AndroidManifest.xml"
+if os.path.exists(manifest_path):
+    with open(manifest_path, "r", encoding="utf-8") as f:
+        manifest = f.read()
+    perms = [
+        '<uses-permission android:name="android.permission.INTERNET"/>',
+        '<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>',
+        '<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>',
+        '<uses-permission android:name="android.permission.VIBRATE"/>',
+    ]
+    inject = ""
+    for p in perms:
+        if p.split('"')[1] not in manifest:
+            inject += f"    {p}\n"
+    if inject:
+        manifest = manifest.replace("<application", f"{inject}<application", 1)
+    with open(manifest_path, "w", encoding="utf-8") as f:
+        f.write(manifest)
+
+# 2. Configure Gradle minSdk = 21 and Core Library Desugaring
 for gradle_file in ["android/app/build.gradle.kts", "android/app/build.gradle"]:
     if os.path.exists(gradle_file):
-        with open(gradle_file, "r") as f:
+        with open(gradle_file, "r", encoding="utf-8") as f:
             content = f.read()
         if gradle_file.endswith(".kts"):
             content = re.sub(r"minSdk\s*=\s*flutter\.minSdkVersion", "minSdk = 21", content)
@@ -32,9 +53,10 @@ for gradle_file in ["android/app/build.gradle.kts", "android/app/build.gradle"]:
                 )
             else:
                 content += '\ndependencies {\n    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.0.4"\n}\n'
-        with open(gradle_file, "w") as f:
+        with open(gradle_file, "w", encoding="utf-8") as f:
             f.write(content)
 
+# 3. Generate DILIGENT GOLD MINE Custom Launcher Icons
 sizes = {
     "mipmap-mdpi": 48,
     "mipmap-hdpi": 72,
@@ -75,4 +97,4 @@ for folder, size in sizes.items():
     out_dir = f"android/app/src/main/res/{folder}"
     os.makedirs(out_dir, exist_ok=True)
     img.save(f"{out_dir}/ic_launcher.png")
-print("Android setup and icon generation complete.")
+print("Android manifest permissions, Gradle desugaring, and launcher icons configured.")
