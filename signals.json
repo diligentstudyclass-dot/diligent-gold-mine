@@ -1,10 +1,10 @@
 {
   "app_name": "DILIGENT GOLD MINE",
-  "last_updated": "2026-12-30T04:13:05.444402+01:00",
+  "last_updated": "2026-12-30T04:18:05.202476+01:00",
   "performance_overview": {
-    "total_signals": 147,
-    "win_rate": "53.3%",
-    "total_pips": "-1171.5",
+    "total_signals": 148,
+    "win_rate": "53.6%",
+    "total_pips": "-1121.5",
     "profitable_days": "1/2"
   },
   "signals": [
@@ -132,7 +132,7 @@
       "ticket": "#18447",
       "symbol": "XAUUSD",
       "order_type": "SELL LIMIT",
-      "status": "Running",
+      "status": "Closed",
       "entry_matched": true,
       "grade": "A",
       "total_pips": "+50.0",
@@ -165,6 +165,11 @@
         {
           "event": "TP2 Hit",
           "time": "Dec 30, 04:08AM",
+          "pips": "+50 Pips"
+        },
+        {
+          "event": "Closed (TP2 Secured)",
+          "time": "Dec 30, 04:18AM",
           "pips": "+50 Pips"
         }
       ],
@@ -6883,5 +6888,5 @@
     }
   ],
   "timezone": "Africa/Lagos (WAT, UTC+1)",
-  "live_price": 3551.65
+  "live_price": 3553.11
 }
