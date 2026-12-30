@@ -211,7 +211,7 @@ class GoldSignal {
       orderType:
           (json['orderType'] ?? json['order_type'] ?? 'BUY STOP').toString(),
       status: (json['status'] ?? 'Active').toString(),
-      grade: (json['grade'] ?? 'A+').toString(),
+      grade: (json['grade'] ?? 'A').toString(),
       entry: entryVal,
       tp1: _parseDouble(json['tp1']),
       tp2: _parseDouble(json['tp2']),
@@ -289,14 +289,11 @@ bool isLiveSignalStatus(String status) {
   return status == 'Active' || status == 'Running' || status == 'Pending';
 }
 
-/// Net Pips includes Completed (TP3), Closed (TP1/TP2 Secured), SL Hit, and Exited trades
+/// Net Pips includes strictly Completed (TP3), SL Hit, and Exited trades (excludes Closed/BE)
 double computeNetPips(List<GoldSignal> list) {
   double total = 0.0;
   for (final s in list) {
-    if (s.status == 'Completed' ||
-        s.status == 'Closed' ||
-        s.status == 'SL Hit' ||
-        s.status == 'Exited') {
+    if (s.status == 'Completed' || s.status == 'SL Hit' || s.status == 'Exited') {
       total += s.totalPips;
     }
   }
@@ -465,7 +462,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
               onRefresh: () => _fetchSignals(silent: false),
               onTestAlert: () => _showPushAlert(
                 'DILIGENT GOLD MINE Alert Active',
-                'XAUUSD BUY STOP @ 3597.30 | TP1: 3600.30 | SL: 3593.80',
+                'XAUUSD BUY LIMIT @ 3556.00 | TP1: 3559.00 | SL: 3552.00',
               ),
             ),
             LiveChartScreen(signals: _signals),
@@ -668,7 +665,7 @@ class HomeScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Total Pips (TP3/BE/SL/Exit)',
+                          const Text('Total Pips (TP3/SL/Exit)',
                               style: TextStyle(
                                   color: Colors.white54, fontSize: 12)),
                           const SizedBox(height: 4),
@@ -1287,7 +1284,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   style: const TextStyle(color: Colors.white70, fontSize: 13),
                 ),
                 Text(
-                  'Net Pips: ${isPos ? '+' : ''}${netPips.toStringAsFixed(1)}',
+                  'Net Pips (TP3/SL/Exit): ${isPos ? '+' : ''}${netPips.toStringAsFixed(1)}',
                   style: TextStyle(
                     color: pipsColor,
                     fontWeight: FontWeight.bold,
@@ -1688,7 +1685,7 @@ class GoldMineAboutScreen extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               const Text(
-                'Creator of DILIGENT GOLD MINE — powered by quantitative mathematical modeling, multi-timeframe M30/M15/M5 EMA100 + RSI/MACD/Stochastic analysis, and automated 24/7 cloud execution.',
+                'Creator of DILIGENT GOLD MINE — powered by quantitative mathematical modeling, multi-timeframe M30 EMA100 + RSI/MACD/Stochastic analysis, and automated 24/7 cloud execution.',
                 style: TextStyle(
                     color: Colors.white70, fontSize: 13, height: 1.4),
               ),
@@ -1801,6 +1798,13 @@ class _LiveChartScreenState extends State<LiveChartScreen> {
   String _errorMsg = '';
   double _livePrice = 0.0;
   double _priceChange = 0.0;
+
+  double _ema100Diff = 0.0;
+  bool _aboveEma100 = false;
+  bool _macdM30Positive = false;
+  int _rsi14Value = 50;
+  String _signalReadiness = 'Scanning...';
+
   Timer? _refreshTimer;
 
   static const Map<String, Map<String, String>> _tfConfig = {
@@ -1889,6 +1893,43 @@ class _LiveChartScreenState extends State<LiveChartScreen> {
     return out;
   }
 
+  int _computeRsi(List<double> closes, int period) {
+    if (closes.length <= period) return 50;
+    final List<double> gains = [];
+    final List<double> losses = [];
+    for (int i = 1; i < closes.length; i++) {
+      final double diff = closes[i] - closes[i - 1];
+      gains.add(diff > 0 ? diff : 0.0);
+      losses.add(diff < 0 ? -diff : 0.0);
+    }
+    double avgGain =
+        gains.sublist(0, period).reduce((a, b) => a + b) / period;
+    double avgLoss =
+        losses.sublist(0, period).reduce((a, b) => a + b) / period;
+    for (int i = period; i < gains.length; i++) {
+      avgGain = (avgGain * (period - 1) + gains[i]) / period;
+      avgLoss = (avgLoss * (period - 1) + losses[i]) / period;
+    }
+    if (avgLoss == 0) return 100;
+    final double rs = avgGain / avgLoss;
+    return (100.0 - (100.0 / (1.0 + rs))).round();
+  }
+
+  List<double> _extractCloses(Map<String, dynamic>? data) {
+    if (data == null) return [];
+    try {
+      final result = data['chart']['result'][0];
+      final closes =
+          result['indicators']['quote'][0]['close'] as List<dynamic>? ?? [];
+      return closes
+          .where((c) => c != null)
+          .map((c) => (c as num).toDouble())
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
   Future<void> _loadChartData({bool silent = false}) async {
     if (!silent && mounted) {
       setState(() {
@@ -1901,11 +1942,13 @@ class _LiveChartScreenState extends State<LiveChartScreen> {
       final cfg = _tfConfig[_selectedTf]!;
       final results = await Future.wait([
         _fetchYahoo('GC=F', cfg['interval']!, cfg['range']!),
+        _fetchYahoo('GC=F', '30m', '1mo'),
         _fetchSwissquoteSpot(),
       ]);
 
       final futData = results[0] as Map<String, dynamic>?;
-      final double? spotLive = results[1] as double?;
+      final m30Data = results[1] as Map<String, dynamic>?;
+      final double? spotLive = results[2] as double?;
 
       if (futData == null) {
         throw Exception('Unable to fetch gold market feed');
@@ -1984,14 +2027,45 @@ class _LiveChartScreenState extends State<LiveChartScreen> {
 
       final allCloses = parsed.map((e) => e.close).toList();
       final allEma = _computeEma(allCloses, 100);
+      final int currentRsi = _computeRsi(allCloses, 14);
 
-      // Zoom to last 36 candles so levels match Exness clarity without label crowding
+      final m30Closes =
+          _extractCloses(m30Data).map((x) => x - basisOffset).toList();
+      bool macdPos = true;
+      if (m30Closes.length >= 26) {
+        final ema12 = _computeEma(m30Closes, 12).last;
+        final ema26 = _computeEma(m30Closes, 26).last;
+        macdPos = (ema12 - ema26) >= 0;
+      } else if (allCloses.length >= 26) {
+        final ema12 = _computeEma(allCloses, 12).last;
+        final ema26 = _computeEma(allCloses, 26).last;
+        macdPos = (ema12 - ema26) >= 0;
+      }
+
       final int takeCount = math.min(36, parsed.length);
       final visibleCandles = parsed.sublist(parsed.length - takeCount);
       final visibleEma = allEma.sublist(allEma.length - takeCount);
 
       final double lastPx = visibleCandles.last.close;
       final double firstPx = visibleCandles.first.open;
+      final double lastEmaVal = visibleEma.last;
+      final double diffVal = (lastPx - lastEmaVal).abs();
+      final bool isAbove = lastPx >= lastEmaVal;
+
+      String readiness;
+      if (isAbove && macdPos && currentRsi >= 52) {
+        readiness = 'BUY CONFLUENCE READY';
+      } else if (!isAbove && !macdPos && currentRsi <= 45) {
+        readiness = 'SELL CONFLUENCE READY';
+      } else if (!isAbove && macdPos) {
+        readiness = 'Waiting for MACD(M30) < 0';
+      } else if (isAbove && !macdPos) {
+        readiness = 'Waiting for MACD(M30) > 0';
+      } else if (isAbove && currentRsi < 52) {
+        readiness = 'Waiting for RSI >= 52 (Now $currentRsi)';
+      } else {
+        readiness = 'Waiting for RSI <= 45 (Now $currentRsi)';
+      }
 
       if (mounted) {
         setState(() {
@@ -1999,6 +2073,11 @@ class _LiveChartScreenState extends State<LiveChartScreen> {
           _ema100 = visibleEma;
           _livePrice = lastPx;
           _priceChange = lastPx - firstPx;
+          _ema100Diff = diffVal;
+          _aboveEma100 = isAbove;
+          _macdM30Positive = macdPos;
+          _rsi14Value = currentRsi;
+          _signalReadiness = readiness;
           _isLoading = false;
           _errorMsg = '';
         });
@@ -2029,6 +2108,7 @@ class _LiveChartScreenState extends State<LiveChartScreen> {
     final bool isUp = _priceChange >= 0;
     final Color trendColor =
         isUp ? const Color(0xFF10B981) : const Color(0xFFEF4444);
+    final String tfName = _tfConfig[_selectedTf]!['label']!;
 
     return RefreshIndicator(
       color: const Color(0xFFF5B727),
@@ -2208,7 +2288,88 @@ class _LiveChartScreenState extends State<LiveChartScreen> {
               ],
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: const Color(0xFF13151E),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: const Color(0xFF222534)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Live Confluence Monitor',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: _signalReadiness.contains('READY')
+                            ? const Color(0xFF10B981).withOpacity(0.18)
+                            : const Color(0xFFF5B727).withOpacity(0.16),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        _signalReadiness,
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.bold,
+                          color: _signalReadiness.contains('READY')
+                              ? const Color(0xFF10B981)
+                              : const Color(0xFFF5B727),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    _telemetryBox(
+                      'EMA100 ($tfName)',
+                      _livePrice > 0
+                          ? '${_aboveEma100 ? '+' : '-'}${_ema100Diff.toStringAsFixed(2)} pts'
+                          : '--',
+                      _aboveEma100
+                          ? const Color(0xFF10B981)
+                          : const Color(0xFFEF4444),
+                    ),
+                    const SizedBox(width: 8),
+                    _telemetryBox(
+                      'MACD (M30)',
+                      _livePrice > 0
+                          ? (_macdM30Positive ? 'POSITIVE' : 'NEGATIVE')
+                          : '--',
+                      _macdM30Positive
+                          ? const Color(0xFF10B981)
+                          : const Color(0xFFEF4444),
+                    ),
+                    const SizedBox(width: 8),
+                    _telemetryBox(
+                      'RSI ($tfName)',
+                      _livePrice > 0 ? '$_rsi14Value' : '--',
+                      _rsi14Value >= 52
+                          ? const Color(0xFF10B981)
+                          : (_rsi14Value <= 45
+                              ? const Color(0xFFEF4444)
+                              : const Color(0xFFF5B727)),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
           if (selectedSignal != null) ...[
             const Text(
               'Active Chart Overlay Signal',
@@ -2216,20 +2377,39 @@ class _LiveChartScreenState extends State<LiveChartScreen> {
             ),
             const SizedBox(height: 8),
             SignalCard(signal: selectedSignal),
-          ] else
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: const Color(0xFF13151E),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF222534)),
-              ),
-              child: const Text(
-                'No live signal overlay active. Monitoring EMA100 + M30 MACD + RSI confluence.',
-                style: TextStyle(color: Colors.white60, fontSize: 12),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _telemetryBox(String label, String value, Color valueColor) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        decoration: BoxDecoration(
+          color: const Color(0xFF0D0E14),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: const Color(0xFF222534)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: const TextStyle(color: Colors.white54, fontSize: 10),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              value,
+              style: TextStyle(
+                color: valueColor,
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
               ),
             ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -2433,7 +2613,6 @@ class _GoldCandlestickPainter extends CustomPainter {
       );
     }
 
-    // Live Spot Price Tag on Right Axis (matches Exness green/teal live pill)
     final double lastY =
         priceToY(candles.last.close).clamp(8.0, chartHeight - 8.0);
     final Paint tagBg = Paint()..color = const Color(0xFF10B981);
