@@ -1,10 +1,10 @@
 {
   "app_name": "DILIGENT GOLD MINE",
-  "last_updated": "2026-12-30T17:10:21.570641+01:00",
+  "last_updated": "2026-12-30T17:13:06.937021+01:00",
   "performance_overview": {
-    "total_signals": 147,
-    "win_rate": "34.9%",
-    "total_pips": "-671.7",
+    "total_signals": 148,
+    "win_rate": "35.7%",
+    "total_pips": "-591.7",
     "profitable_days": "1/2"
   },
   "signals": [
@@ -15,10 +15,10 @@
       "status": "Running",
       "entry_matched": true,
       "grade": "A",
-      "total_pips": "+0.0",
+      "total_pips": "+30.0",
       "entry": "3532.70",
       "tp1": "3529.70",
-      "tp1_hit": false,
+      "tp1_hit": true,
       "tp2": "3527.70",
       "tp2_hit": false,
       "tp3": "3523.70",
@@ -36,6 +36,11 @@
         {
           "event": "Entry Matched",
           "time": "Dec 30, 05:10PM",
+          "pips": ""
+        },
+        {
+          "event": "TP1 Hit",
+          "time": "Dec 30, 05:13PM",
           "pips": ""
         }
       ],
@@ -55,12 +60,12 @@
       "status": "Running",
       "entry_matched": true,
       "grade": "A",
-      "total_pips": "+30.0",
+      "total_pips": "+50.0",
       "entry": "3535.44",
       "tp1": "3532.44",
       "tp1_hit": true,
       "tp2": "3530.44",
-      "tp2_hit": false,
+      "tp2_hit": true,
       "tp3": "3526.44",
       "tp3_hit": false,
       "sl": "3539.44",
@@ -81,6 +86,11 @@
           "event": "TP1 Hit",
           "time": "Dec 30, 05:08PM",
           "pips": ""
+        },
+        {
+          "event": "TP2 Hit",
+          "time": "Dec 30, 05:13PM",
+          "pips": ""
         }
       ],
       "ai_summary": "M30 price below EMA100 by 28.31, SELL structure intact.",
@@ -96,17 +106,17 @@
       "ticket": "#18490",
       "symbol": "XAUUSD",
       "order_type": "SELL LIMIT",
-      "status": "Running",
+      "status": "Completed",
       "entry_matched": true,
       "grade": "A",
-      "total_pips": "+50.0",
+      "total_pips": "+80.0",
       "entry": "3537.34",
       "tp1": "3534.34",
       "tp1_hit": true,
       "tp2": "3532.34",
       "tp2_hit": true,
       "tp3": "3529.34",
-      "tp3_hit": false,
+      "tp3_hit": true,
       "sl": "3541.34",
       "timeframe": "M30",
       "created_at": "Dec 30, 04:58PM",
@@ -130,6 +140,11 @@
           "event": "TP2 Hit",
           "time": "Dec 30, 05:08PM",
           "pips": ""
+        },
+        {
+          "event": "TP3 Hit",
+          "time": "Dec 30, 05:13PM",
+          "pips": "+80 Pips"
         }
       ],
       "ai_summary": "M30 price below EMA100 by 28.31, SELL structure intact.",
@@ -139,7 +154,8 @@
       "volatility": "ATR=7.71 (low), US + London active.",
       "price_plan": "Resistance 3568 (31pts away), target toward 3517.",
       "risk": "Stoch=53 neutral on M30, manage position size.",
-      "matched_at": "Dec 30, 05:03PM"
+      "matched_at": "Dec 30, 05:03PM",
+      "closed_at": "Dec 30, 05:13PM"
     },
     {
       "ticket": "#18489",
@@ -7068,5 +7084,5 @@
     }
   ],
   "timezone": "Africa/Lagos (WAT, UTC+1)",
-  "live_price": 3533.07
+  "live_price": 3528.89
 }
