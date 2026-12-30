@@ -818,3 +818,1053 @@ class HomeScreen extends StatelessWidget {
     );
   }
 }
+class SignalCard extends StatelessWidget {
+  final GoldSignal signal;
+  const SignalCard({super.key, required this.signal});
+
+  void _copyValue(BuildContext context, String label, String val) {
+    Clipboard.setData(ClipboardData(text: val));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('$label ($val) copied!'),
+        duration: const Duration(seconds: 1),
+        backgroundColor: const Color(0xFF1E2230),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isBuy = signal.orderType.toUpperCase().contains('BUY');
+    final badgeColor = statusColor(signal.status);
+    final isHist = isHistorySignalStatus(signal.status);
+
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => SignalDetailScreen(signal: signal)),
+      ),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 14),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: const Color(0xFF13151E),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Colors.white12),
+        ),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF5B727).withOpacity(0.15),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Center(
+                    child: Text(
+                      '\$',
+                      style: TextStyle(
+                        color: Color(0xFFF5B727),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            signal.pair,
+                            style: const TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.bold),
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: isBuy
+                                  ? const Color(0xFF10B981).withOpacity(0.2)
+                                  : const Color(0xFFEF4444).withOpacity(0.2),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              signal.orderType,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                color: isBuy
+                                    ? const Color(0xFF10B981)
+                                    : const Color(0xFFEF4444),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        'Created: ${formatTimeOnly12Hour(signal.createdAt)} • #${signal.id}',
+                        style: const TextStyle(
+                            fontSize: 12, color: Colors.white54),
+                      ),
+                    ],
+                  ),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: badgeColor),
+                      ),
+                      child: Text(
+                        signal.status,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: badgeColor,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Row(
+                      children: [
+                        Text(
+                          '${signal.grade} ',
+                          style: const TextStyle(
+                              fontSize: 12,
+                              color: Color(0xFFF5B727),
+                              fontWeight: FontWeight.bold),
+                        ),
+                        ...List.generate(
+                          5,
+                          (i) => Icon(
+                            i < 4 ? Icons.star : Icons.star_border,
+                            size: 13,
+                            color: const Color(0xFFF5B727),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                _priceBox(
+                  context,
+                  'Entry',
+                  signal.entry.toStringAsFixed(2),
+                  Colors.white,
+                  isChecked: signal.entryMatched,
+                ),
+                const SizedBox(width: 8),
+                _priceBox(
+                  context,
+                  'TP1',
+                  signal.tp1.toStringAsFixed(2),
+                  const Color(0xFF10B981),
+                  isChecked: signal.tp1Hit,
+                ),
+                const SizedBox(width: 8),
+                _priceBox(
+                  context,
+                  signal.slAtBe ? 'SL (BE)' : 'SL',
+                  signal.sl.toStringAsFixed(2),
+                  signal.slAtBe
+                      ? const Color(0xFF38BDF8)
+                      : const Color(0xFFEF4444),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                _priceBox(
+                  context,
+                  'TP2',
+                  signal.tp2.toStringAsFixed(2),
+                  const Color(0xFF10B981),
+                  isChecked: signal.tp2Hit,
+                ),
+                const SizedBox(width: 8),
+                _priceBox(
+                  context,
+                  'TP3',
+                  signal.tp3.toStringAsFixed(2),
+                  const Color(0xFF10B981),
+                  isChecked: signal.tp3Hit,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF1A1D29),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Timeframe',
+                                style: TextStyle(
+                                    fontSize: 10, color: Colors.white54)),
+                            const SizedBox(height: 2),
+                            Text(signal.timeframe,
+                                style: const TextStyle(
+                                    fontSize: 13, fontWeight: FontWeight.bold)),
+                          ],
+                        ),
+                        const Icon(Icons.chevron_right,
+                            color: Colors.white54, size: 18),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (isHist && signal.closedAt.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Net: ${signal.totalPips >= 0 ? '+' : ''}${signal.totalPips.toStringAsFixed(1)} pips',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: signal.totalPips >= 0
+                          ? const Color(0xFF10B981)
+                          : const Color(0xFFEF4444),
+                    ),
+                  ),
+                  Text(
+                    'Closed: ${formatTimeOnly12Hour(signal.closedAt)}',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white60,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _priceBox(
+    BuildContext context,
+    String label,
+    String value,
+    Color valColor, {
+    bool isChecked = false,
+  }) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: () => _copyValue(context, label, value),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          decoration: BoxDecoration(
+            color: isChecked
+                ? const Color(0xFF10B981).withOpacity(0.10)
+                : const Color(0xFF1A1D29),
+            borderRadius: BorderRadius.circular(10),
+            border: isChecked
+                ? Border.all(color: const Color(0xFF10B981).withOpacity(0.45))
+                : null,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(label,
+                            style: const TextStyle(
+                                fontSize: 10, color: Colors.white54)),
+                        if (isChecked) ...[
+                          const SizedBox(width: 4),
+                          const Icon(Icons.check_circle,
+                              size: 12, color: Color(0xFF10B981)),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      value,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: valColor,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.copy, size: 13, color: Colors.white38),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class HistoryScreen extends StatefulWidget {
+  final List<GoldSignal> signals;
+  final VoidCallback onRefresh;
+
+  const HistoryScreen({
+    super.key,
+    required this.signals,
+    required this.onRefresh,
+  });
+
+  @override
+  State<HistoryScreen> createState() => _HistoryScreenState();
+}
+
+class _HistoryScreenState extends State<HistoryScreen> {
+  static const String _prefStatusesKey = 'history_filter_statuses';
+  static const String _prefStartMsKey = 'history_filter_start_ms';
+  static const String _prefEndMsKey = 'history_filter_end_ms';
+
+  final Set<String> _selectedStatuses = {};
+  DateTimeRange? _selectedDateRange;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedFilters();
+  }
+
+  Future<void> _loadSavedFilters() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedStatuses = prefs.getStringList(_prefStatusesKey);
+    final startMs = prefs.getInt(_prefStartMsKey);
+    final endMs = prefs.getInt(_prefEndMsKey);
+
+    if (!mounted) return;
+    setState(() {
+      if (savedStatuses != null) {
+        _selectedStatuses
+          ..clear()
+          ..addAll(savedStatuses);
+      }
+      if (startMs != null && endMs != null) {
+        _selectedDateRange = DateTimeRange(
+          start: DateTime.fromMillisecondsSinceEpoch(startMs),
+          end: DateTime.fromMillisecondsSinceEpoch(endMs),
+        );
+      }
+    });
+  }
+
+  Future<void> _saveFilters() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_prefStatusesKey, _selectedStatuses.toList());
+    if (_selectedDateRange != null) {
+      await prefs.setInt(
+          _prefStartMsKey, _selectedDateRange!.start.millisecondsSinceEpoch);
+      await prefs.setInt(
+          _prefEndMsKey, _selectedDateRange!.end.millisecondsSinceEpoch);
+    } else {
+      await prefs.remove(_prefStartMsKey);
+      await prefs.remove(_prefEndMsKey);
+    }
+  }
+
+  Future<void> _pickDateRange() async {
+    final now = DateTime.now();
+    final picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2024, 1, 1),
+      lastDate: now.add(const Duration(days: 1)),
+      initialDateRange: _selectedDateRange,
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.dark(
+              primary: Color(0xFFF5B727),
+              onPrimary: Colors.black,
+              surface: Color(0xFF13151E),
+              onSurface: Colors.white,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+    if (picked != null) {
+      setState(() => _selectedDateRange = picked);
+      await _saveFilters();
+    }
+  }
+
+  String _formatShortDate(DateTime dt) {
+    final y = dt.year.toString();
+    final m = dt.month.toString().padLeft(2, '0');
+    final d = dt.day.toString().padLeft(2, '0');
+    return '$y-$m-$d';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final historyBase = widget.signals
+        .where((s) => isHistorySignalStatus(s.status))
+        .toList();
+
+    final filtered = historyBase.where((s) {
+      if (_selectedStatuses.isNotEmpty &&
+          !_selectedStatuses.contains(s.status)) {
+        return false;
+      }
+      if (_selectedDateRange != null) {
+        final sigDate = parseSignalDate(s.createdAt);
+        if (sigDate == null) return false;
+        final start = DateTime(
+          _selectedDateRange!.start.year,
+          _selectedDateRange!.start.month,
+          _selectedDateRange!.start.day,
+        );
+        final end = DateTime(
+          _selectedDateRange!.end.year,
+          _selectedDateRange!.end.month,
+          _selectedDateRange!.end.day,
+        );
+        if (sigDate.isBefore(start) || sigDate.isAfter(end)) {
+          return false;
+        }
+      }
+      return true;
+    }).toList();
+
+    final filteredNetPips = computeNetPips(filtered);
+    final isPositive = filteredNetPips >= 0;
+    const filterOptions = [
+      'Completed',
+      'Closed',
+      'Exited',
+      'SL Hit',
+      'Cancelled'
+    ];
+    final hasAnyFilter =
+        _selectedStatuses.isNotEmpty || _selectedDateRange != null;
+
+    return RefreshIndicator(
+      color: const Color(0xFFF5B727),
+      onRefresh: () async => widget.onRefresh(),
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Trade History',
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                ),
+              ),
+              IconButton(
+                icon: Icon(
+                  Icons.calendar_today,
+                  color: _selectedDateRange != null
+                      ? const Color(0xFFF5B727)
+                      : Colors.white70,
+                ),
+                tooltip: 'Filter by Date Range',
+                onPressed: _pickDateRange,
+              ),
+              if (hasAnyFilter)
+                IconButton(
+                  icon: const Icon(Icons.filter_alt_off,
+                      color: Color(0xFFEF4444)),
+                  tooltip: 'Clear All Filters',
+                  onPressed: () async {
+                    setState(() {
+                      _selectedStatuses.clear();
+                      _selectedDateRange = null;
+                    });
+                    await _saveFilters();
+                  },
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 36,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: filterOptions.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              itemBuilder: (context, index) {
+                final status = filterOptions[index];
+                final isSelected = _selectedStatuses.contains(status);
+                return FilterChip(
+                  label: Text(
+                    status,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: isSelected ? Colors.white : Colors.white70,
+                    ),
+                  ),
+                  selected: isSelected,
+                  selectedColor: const Color(0xFF6348F4),
+                  backgroundColor: const Color(0xFF1A1D29),
+                  checkmarkColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    side: BorderSide(
+                      color: isSelected
+                          ? const Color(0xFF6348F4)
+                          : Colors.white12,
+                    ),
+                  ),
+                  onSelected: (val) async {
+                    setState(() {
+                      if (val) {
+                        _selectedStatuses.add(status);
+                      } else {
+                        _selectedStatuses.remove(status);
+                      }
+                    });
+                    await _saveFilters();
+                  },
+                );
+              },
+            ),
+          ),
+          if (_selectedDateRange != null) ...[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF5B727).withOpacity(0.12),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                    color: const Color(0xFFF5B727).withOpacity(0.4)),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Range: ${_formatShortDate(_selectedDateRange!.start)} -> ${_formatShortDate(_selectedDateRange!.end)}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFFF5B727),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () async {
+                      setState(() => _selectedDateRange = null);
+                      await _saveFilters();
+                    },
+                    child: const Text(
+                      'Clear',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.white70,
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: const Color(0xFF13151E),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.white12),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Filtered Trades: ${filtered.length}',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Colors.white70,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  'Net Pips (TP3/SL/Exit): ${isPositive ? '+' : ''}${filteredNetPips.toStringAsFixed(1)}',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: isPositive
+                        ? const Color(0xFF10B981)
+                        : const Color(0xFFEF4444),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          if (filtered.isEmpty)
+            Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: const Color(0xFF13151E),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: Colors.white12),
+              ),
+              child: const Center(
+                child: Text(
+                  'No historical trades match your selected filter.',
+                  style: TextStyle(color: Colors.white60),
+                ),
+              ),
+            )
+          else
+            ...filtered.map((sig) => SignalCard(signal: sig)),
+        ],
+      ),
+    );
+  }
+}
+
+class SignalDetailScreen extends StatelessWidget {
+  final GoldSignal signal;
+  const SignalDetailScreen({super.key, required this.signal});
+
+  Future<void> _launchBroker(BuildContext context, String scheme) async {
+    final uri = Uri.parse(scheme);
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Broker terminal app not installed on this device.'),
+          ),
+        );
+      }
+    }
+  }
+
+  void _copy(BuildContext context, String label, String val) {
+    Clipboard.setData(ClipboardData(text: val));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('$label ($val) copied!'),
+        duration: const Duration(seconds: 1),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isPos = signal.totalPips >= 0;
+    final badgeColor = statusColor(signal.status);
+    final isHist = isHistorySignalStatus(signal.status);
+
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF0A0B0F),
+        elevation: 0,
+        title: const Text('Signal Details',
+            style: TextStyle(fontWeight: FontWeight.bold)),
+        centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.copy_all, color: Color(0xFFF5B727)),
+            tooltip: 'Copy Full Setup',
+            onPressed: () {
+              final text =
+                  'DILIGENT GOLD MINE • ${signal.pair} ${signal.orderType}\n'
+                  'Entry: ${signal.entry}\n'
+                  'TP1: ${signal.tp1} | TP2: ${signal.tp2} | TP3: ${signal.tp3}\n'
+                  'SL: ${signal.sl}';
+              _copy(context, 'Full Setup', text);
+            },
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: const Color(0xFF13151E),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.white12),
+            ),
+            child: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${signal.pair} • ${signal.orderType}',
+                          style: const TextStyle(
+                              fontSize: 17, fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          isHist && signal.closedAt.isNotEmpty
+                              ? 'Created: ${formatTo12Hour(signal.createdAt)} • Closed: ${formatTimeOnly12Hour(signal.closedAt)}'
+                              : 'Created: ${formatTo12Hour(signal.createdAt)}',
+                          style: const TextStyle(
+                              fontSize: 12, color: Colors.white54),
+                        ),
+                      ],
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 5),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: badgeColor),
+                      ),
+                      child: Text(
+                        signal.status,
+                        style: TextStyle(
+                          color: badgeColor,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const Divider(height: 24, color: Colors.white12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('Total Pips',
+                        style: TextStyle(fontSize: 14, color: Colors.white70)),
+                    Text(
+                      '${isPos ? '+' : ''}${signal.totalPips.toStringAsFixed(1)}',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: isPos
+                            ? const Color(0xFF10B981)
+                            : const Color(0xFFEF4444),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          GridView.count(
+            crossAxisCount: 3,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+            childAspectRatio: 1.55,
+            children: [
+              _detailTile(
+                context,
+                'Entry',
+                signal.entry.toStringAsFixed(2),
+                Colors.white,
+                isChecked: signal.entryMatched,
+              ),
+              _detailTile(
+                context,
+                'TP1',
+                signal.tp1.toStringAsFixed(2),
+                const Color(0xFF10B981),
+                isChecked: signal.tp1Hit,
+              ),
+              _detailTile(
+                context,
+                'TP2',
+                signal.tp2.toStringAsFixed(2),
+                const Color(0xFF10B981),
+                isChecked: signal.tp2Hit,
+              ),
+              _detailTile(
+                context,
+                'TP3',
+                signal.tp3.toStringAsFixed(2),
+                const Color(0xFF10B981),
+                isChecked: signal.tp3Hit,
+              ),
+              _detailTile(
+                context,
+                signal.slAtBe ? 'SL (BE)' : 'SL',
+                signal.sl.toStringAsFixed(2),
+                signal.slAtBe
+                    ? const Color(0xFF38BDF8)
+                    : const Color(0xFFEF4444),
+              ),
+              _detailTile(
+                context,
+                'Grade',
+                signal.grade,
+                const Color(0xFFF5B727),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          const Text('Trade Timeline',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: const Color(0xFF13151E),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.white12),
+            ),
+            child: Column(
+              children: signal.timeline.asMap().entries.map((entry) {
+                final idx = entry.key;
+                final ev = entry.value;
+                final isLast = idx == signal.timeline.length - 1;
+                final dotColor = ev.isLoss
+                    ? const Color(0xFFEF4444)
+                    : const Color(0xFF10B981);
+
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Column(
+                      children: [
+                        Icon(
+                          ev.isLoss ? Icons.cancel : Icons.check_circle,
+                          color: dotColor,
+                          size: 20,
+                        ),
+                        if (!isLast)
+                          Container(width: 2, height: 28, color: dotColor),
+                      ],
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 14),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  ev.title,
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 14),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  formatTo12Hour(ev.timestamp),
+                                  style: const TextStyle(
+                                      fontSize: 12, color: Colors.white54),
+                                ),
+                              ],
+                            ),
+                            if (ev.pips.isNotEmpty)
+                              Text(
+                                ev.pips,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: dotColor,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              }).toList(),
+            ),
+          ),
+          const SizedBox(height: 20),
+          const Text('Why AI Likes This Trade',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              _factorChip(Icons.show_chart, 'Structure & Trend',
+                  signal.structureTrend),
+              const SizedBox(width: 8),
+              _factorChip(Icons.analytics, 'MACD', signal.macdText),
+              const SizedBox(width: 8),
+              _factorChip(Icons.speed, 'RSI', signal.rsiText),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: const Color(0xFF13151E),
+              borderRadius: BorderRadius.circular(16),
+              border:
+                  Border.all(color: const Color(0xFF6348F4).withOpacity(0.5)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'AI Analysis',
+                  style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFFF5B727)),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  signal.aiAnalysis,
+                  style: const TextStyle(
+                      fontSize: 13, height: 1.5, color: Colors.white70),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF6348F4),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
+                  ),
+                  icon: const Icon(Icons.candlestick_chart),
+                  label: const Text('Open MT4',
+                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  onPressed: () => _launchBroker(context, 'metatrader4://'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFF5B727),
+                    foregroundColor: Colors.black,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
+                  ),
+                  icon: const Icon(Icons.show_chart),
+                  label: const Text('Open MT5',
+                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  onPressed: () => _launchBroker(context, 'metatrader5://'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _detailTile(
+    BuildContext context,
+    String title,
+    String val,
+    Color color, {
+    bool isChecked = false,
+  }) {
+    return GestureDetector(
+      onTap: () => _copy(context, title, val),
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: isChecked
+              ? const Color(0xFF10B981).withOpacity(0.10)
+              : const Color(0xFF13151E),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isChecked
+                ? const Color(0xFF10B981).withOpacity(0.5)
+                : Colors.white12,
+          ),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(title,
+                    style:
+                        const TextStyle(fontSize: 11, color: Colors.white54)),
+                if (isChecked) ...[
+                  const SizedBox(width: 4),
+                  const Icon(Icons.check_circle,
+                      size: 13, color: Color(0xFF10B981)),
+                ],
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(val,
+                style: TextStyle(
+                    fontSize: 14, fontWeight: FontWeight.bold, color: color)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _factorChip(IconData icon, String heading, String body) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: const Color(0xFF13151E),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.white12),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, size: 16, color: const Color(0xFFF5B727)),
+            const SizedBox(height: 6),
+            Text(heading,
+                style:
+                    const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 3),
+            Text(
+              body,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 10, color: Colors.white60),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
