@@ -1,6 +1,6 @@
 {
   "app_name": "DILIGENT GOLD MINE",
-  "last_updated": "2026-12-30T11:23:05.955080+01:00",
+  "last_updated": "2026-12-30T11:28:08.243272+01:00",
   "performance_overview": {
     "total_signals": 147,
     "win_rate": "53.0%",
@@ -48,15 +48,15 @@
       "status": "Running",
       "entry_matched": true,
       "grade": "A",
-      "total_pips": "+0.0",
+      "total_pips": "+30.0",
       "entry": "3549.18",
       "tp1": "3546.18",
-      "tp1_hit": false,
+      "tp1_hit": true,
       "tp2": "3544.18",
       "tp2_hit": false,
       "tp3": "3540.58",
       "tp3_hit": false,
-      "sl": "3553.18",
+      "sl": "3549.18",
       "timeframe": "M15",
       "created_at": "Dec 30, 10:58AM",
       "timeline": [
@@ -69,6 +69,11 @@
           "event": "Entry Matched",
           "time": "Dec 30, 11:06AM",
           "pips": ""
+        },
+        {
+          "event": "TP1 Hit",
+          "time": "Dec 30, 11:28AM",
+          "pips": "+30 Pips"
         }
       ],
       "ai_summary": "M15 price below EMA100 by 16.47, SELL structure intact.",
@@ -6851,5 +6856,5 @@
     }
   ],
   "timezone": "Africa/Lagos (WAT, UTC+1)",
-  "live_price": 3548.02
+  "live_price": 3546.41
 }
