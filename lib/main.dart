@@ -8,9 +8,11 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Live signals JSON endpoint powered by GitHub Actions (updates every 5 minutes)
-const String kSignalsFeedUrl =
-    'https://raw.githubusercontent.com/diligentstudyclass-dot/diligent-gold-mine/main/signals.json';
+/// Primary & Edge CDN endpoints for signals.json (fast failover for Nigerian 4G networks)
+const List<String> kSignalsFeedUrls = [
+  'https://raw.githubusercontent.com/diligentstudyclass-dot/diligent-gold-mine/main/signals.json',
+  'https://cdn.jsdelivr.net/gh/diligentstudyclass-dot/diligent-gold-mine@main/signals.json',
+];
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
     FlutterLocalNotificationsPlugin();
@@ -385,49 +387,54 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   }
 
   Future<void> _fetchSignals({bool isInitial = false}) async {
-    try {
-      final cacheBust = DateTime.now().millisecondsSinceEpoch;
-      final uri = Uri.parse('$kSignalsFeedUrl?t=$cacheBust');
-      final response = await http
-          .get(uri, headers: {'User-Agent': 'Mozilla/5.0'})
-          .timeout(const Duration(seconds: 12));
+    String lastError = 'Offline';
+    for (final baseUrl in kSignalsFeedUrls) {
+      try {
+        final cacheBust = DateTime.now().millisecondsSinceEpoch;
+        final uri = Uri.parse('$baseUrl?t=$cacheBust');
+        final response = await http
+            .get(uri, headers: {'User-Agent': 'Mozilla/5.0'})
+            .timeout(const Duration(seconds: 10));
 
-      if (response.statusCode == 200) {
-        final Map<String, dynamic> decoded = json.decode(response.body);
-        final List<dynamic> rawSignals = decoded['signals'] ?? [];
-        final parsed = rawSignals
-            .map((e) => GoldSignal.fromJson(e as Map<String, dynamic>))
-            .toList();
+        if (response.statusCode == 200) {
+          final Map<String, dynamic> decoded = json.decode(response.body);
+          final List<dynamic> rawSignals = decoded['signals'] ?? [];
+          final parsed = rawSignals
+              .map((e) => GoldSignal.fromJson(e as Map<String, dynamic>))
+              .toList();
 
-        await _checkAndNotifyEvents(parsed, isInitial: isInitial);
+          await _checkAndNotifyEvents(parsed, isInitial: isInitial);
 
-        final now = DateTime.now();
-        final h12 = (now.hour % 12 == 0 ? 12 : now.hour % 12)
-            .toString()
-            .padLeft(2, '0');
-        final minStr = now.minute.toString().padLeft(2, '0');
-        final ampm = now.hour >= 12 ? 'PM' : 'AM';
+          final now = DateTime.now();
+          final h12 = (now.hour % 12 == 0 ? 12 : now.hour % 12)
+              .toString()
+              .padLeft(2, '0');
+          final minStr = now.minute.toString().padLeft(2, '0');
+          final ampm = now.hour >= 12 ? 'PM' : 'AM';
 
-        if (mounted) {
-          setState(() {
-            _signals = parsed;
-            _isLoading = false;
-            _lastSyncText = '$h12:$minStr $ampm';
-          });
+          if (mounted) {
+            setState(() {
+              _signals = parsed;
+              _isLoading = false;
+              _lastSyncText = '$h12:$minStr $ampm';
+            });
+          }
+          return;
+        } else {
+          lastError = 'Offline (HTTP ${response.statusCode})';
         }
-      } else if (mounted && _isLoading) {
-        setState(() {
-          _isLoading = false;
-          _lastSyncText = 'Offline';
-        });
+      } catch (e) {
+        lastError = 'Offline (Check Data)';
       }
-    } catch (_) {
-      if (mounted && _isLoading) {
-        setState(() {
-          _isLoading = false;
-          _lastSyncText = 'Offline';
-        });
-      }
+    }
+
+    if (mounted) {
+      setState(() {
+        _isLoading = false;
+        if (_signals.isEmpty) {
+          _lastSyncText = lastError;
+        }
+      });
     }
   }
 
