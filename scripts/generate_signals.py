@@ -223,17 +223,22 @@ def main():
     ema100_m5 = calc_ema(c5, 100)
 
     macd_m30_pos = calc_macd_positive(c30)
+    macd_m15_pos = calc_macd_positive(c15)
+    macd_m5_pos = calc_macd_positive(c5)
+    macd_m1_pos = calc_macd_positive(c1)
 
     rsi_m30 = calc_rsi(c30, 14)
     rsi_m15 = calc_rsi(c15, 14)
     rsi_m5 = calc_rsi(c5, 14)
+    rsi_m1 = calc_rsi(c1, 14)
 
     stoch_m30 = calc_stochastic(c30, h30, l30, 14)
     stoch_m15 = calc_stochastic(c15, h15, l15, 14)
+    stoch_m1 = calc_stochastic(c1, h1, l1, 14)
     cci_m15 = calc_cci(c15, h15, l15, 20)
     atr_m15 = calc_atr(c15, h15, l15, 14)
 
-    # 1. Update lifecycle of existing Active / Running signals (Reference App Fixed-SL Rules)
+    # 1. Update lifecycle of existing Active / Running signals & record exact closed_at timestamps
     for sig in signals:
         status = sig.get("status", "")
         if status not in ("Active", "Running"):
@@ -258,48 +263,53 @@ def main():
         if not matched:
             touched = (window_low <= entry <= window_high) or abs(current_price - entry) <= 0.35
             if touched:
+                now_str = fmt_wat(now_wat)
                 sig["entry_matched"] = True
-                sig["matched_at"] = fmt_wat(now_wat)
+                sig["matched_at"] = now_str
                 sig["status"] = "Running"
                 sig["timeline"].append(
-                    {"event": "Entry Matched", "time": fmt_wat(now_wat), "pips": ""}
+                    {"event": "Entry Matched", "time": now_str, "pips": ""}
                 )
                 matched = True
             elif age_mins >= 27.0:
+                now_str = fmt_wat(now_wat)
                 sig["status"] = "Cancelled"
+                sig["closed_at"] = now_str
                 sig["total_pips"] = "+0.0"
                 sig["timeline"].append(
-                    {"event": "Cancelled", "time": fmt_wat(now_wat), "pips": ""}
+                    {"event": "Cancelled", "time": now_str, "pips": ""}
                 )
                 continue
 
-        # Active Trade Management: Fixed SL (NO early BE choke) + 90-min runner horizon
+        # Active Trade Management: Instant TP1/TP2/TP3 flags + exact closed_at timestamp
         if matched:
             matched_dt = parse_wat(sig.get("matched_at", raw_created), now_wat)
             held_mins = (now_wat - matched_dt).total_seconds() / 60.0
+            now_str = fmt_wat(now_wat)
 
             if is_buy:
                 if not sig.get("tp1_hit") and window_high >= tp1:
                     sig["tp1_hit"] = True
                     sig["total_pips"] = "+30.0"
                     sig["timeline"].append(
-                        {"event": "TP1 Hit", "time": fmt_wat(now_wat), "pips": ""}
+                        {"event": "TP1 Hit", "time": now_str, "pips": ""}
                     )
                 if sig.get("tp1_hit") and not sig.get("tp2_hit") and window_high >= tp2:
                     sig["tp2_hit"] = True
                     sig["total_pips"] = "+50.0"
                     sig["timeline"].append(
-                        {"event": "TP2 Hit", "time": fmt_wat(now_wat), "pips": ""}
+                        {"event": "TP2 Hit", "time": now_str, "pips": ""}
                     )
                 if sig.get("tp2_hit") and not sig.get("tp3_hit") and window_high >= tp3:
                     sig["tp3_hit"] = True
                     final_pips = round((tp3 - entry) * 10, 1)
                     sig["status"] = "Completed"
+                    sig["closed_at"] = now_str
                     sig["total_pips"] = f"+{final_pips:.1f}"
                     sig["timeline"].append(
                         {
                             "event": "TP3 Hit",
-                            "time": fmt_wat(now_wat),
+                            "time": now_str,
                             "pips": f"+{int(round(final_pips))} Pips",
                         }
                     )
@@ -308,11 +318,12 @@ def main():
                 if window_low <= sl:
                     loss_pips = round((sl - entry) * 10, 1)
                     sig["status"] = "SL Hit"
+                    sig["closed_at"] = now_str
                     sig["total_pips"] = f"{loss_pips:.1f}"
                     sig["timeline"].append(
                         {
                             "event": "SL Hit",
-                            "time": fmt_wat(now_wat),
+                            "time": now_str,
                             "pips": f"{int(round(loss_pips))} Pips",
                         }
                     )
@@ -322,11 +333,12 @@ def main():
                     exit_pips = round((current_price - entry) * 10, 1)
                     sign_str = "+" if exit_pips >= 0 else ""
                     sig["status"] = "Exited"
+                    sig["closed_at"] = now_str
                     sig["total_pips"] = f"{sign_str}{exit_pips:.1f}"
                     sig["timeline"].append(
                         {
                             "event": "Exit",
-                            "time": fmt_wat(now_wat),
+                            "time": now_str,
                             "pips": f"{sign_str}{int(round(exit_pips))} Pips",
                         }
                     )
@@ -336,23 +348,24 @@ def main():
                     sig["tp1_hit"] = True
                     sig["total_pips"] = "+30.0"
                     sig["timeline"].append(
-                        {"event": "TP1 Hit", "time": fmt_wat(now_wat), "pips": ""}
+                        {"event": "TP1 Hit", "time": now_str, "pips": ""}
                     )
                 if sig.get("tp1_hit") and not sig.get("tp2_hit") and window_low <= tp2:
                     sig["tp2_hit"] = True
                     sig["total_pips"] = "+50.0"
                     sig["timeline"].append(
-                        {"event": "TP2 Hit", "time": fmt_wat(now_wat), "pips": ""}
+                        {"event": "TP2 Hit", "time": now_str, "pips": ""}
                     )
                 if sig.get("tp2_hit") and not sig.get("tp3_hit") and window_low <= tp3:
                     sig["tp3_hit"] = True
                     final_pips = round((entry - tp3) * 10, 1)
                     sig["status"] = "Completed"
+                    sig["closed_at"] = now_str
                     sig["total_pips"] = f"+{final_pips:.1f}"
                     sig["timeline"].append(
                         {
                             "event": "TP3 Hit",
-                            "time": fmt_wat(now_wat),
+                            "time": now_str,
                             "pips": f"+{int(round(final_pips))} Pips",
                         }
                     )
@@ -361,11 +374,12 @@ def main():
                 if window_high >= sl:
                     loss_pips = round((entry - sl) * 10, 1)
                     sig["status"] = "SL Hit"
+                    sig["closed_at"] = now_str
                     sig["total_pips"] = f"{loss_pips:.1f}"
                     sig["timeline"].append(
                         {
                             "event": "SL Hit",
-                            "time": fmt_wat(now_wat),
+                            "time": now_str,
                             "pips": f"{int(round(loss_pips))} Pips",
                         }
                     )
@@ -375,51 +389,74 @@ def main():
                     exit_pips = round((entry - current_price) * 10, 1)
                     sign_str = "+" if exit_pips >= 0 else ""
                     sig["status"] = "Exited"
+                    sig["closed_at"] = now_str
                     sig["total_pips"] = f"{sign_str}{exit_pips:.1f}"
                     sig["timeline"].append(
                         {
                             "event": "Exit",
-                            "time": fmt_wat(now_wat),
+                            "time": now_str,
                             "pips": f"{sign_str}{int(round(exit_pips))} Pips",
                         }
                     )
                     continue
 
-    # 2. Check Reference App Strategy Confluence Before Spawning New Signals
+    # Backfill closed_at from last timeline event if any historical item lacks it
+    for sig in signals:
+        if sig.get("status") in HISTORY_STATUSES and not sig.get("closed_at"):
+            tl = sig.get("timeline", [])
+            if tl:
+                sig["closed_at"] = tl[-1].get("time", sig.get("created_at", ""))
+
+    # 2. Multi-Timeframe Cascade Confluence Gate (M30 -> M15 -> M5 -> M1)
     active_signals = [s for s in signals if s.get("status") in ("Active", "Running")]
     active_count = len(active_signals)
 
     recently_created = False
     for s in active_signals:
         cdt = parse_wat(s.get("created_at", ""), now_wat)
-        if (now_wat - cdt).total_seconds() / 60.0 < 14.0:
+        if (now_wat - cdt).total_seconds() / 60.0 < 10.0:
             recently_created = True
             break
 
-    # Primary M30 EMA100 structure with M15 / M5 RSI momentum confirmation
-    tf_label = "M30"
-    ema_ref = ema100_m30
-    rsi_ref = rsi_m30
-    rsi_tf = "M30"
-
-    if abs(current_price - ema100_m30) >= 35.0 and (rsi_m5 <= 30 or rsi_m5 >= 70):
-        rsi_ref = rsi_m5
-        rsi_tf = "M5"
-    elif abs(current_price - ema100_m30) >= 35.0 and (rsi_m15 <= 30 or rsi_m15 >= 70):
-        rsi_ref = rsi_m15
-        rsi_tf = "M15"
+    if abs(current_price - ema100_m30) >= 4.0:
+        struct_tf = "M30"
+        ema_ref = ema100_m30
+    else:
+        struct_tf = "M15"
+        ema_ref = ema100_m15
 
     ema_diff = round(abs(current_price - ema_ref), 2)
     is_bullish_structure = current_price > ema_ref
     is_bearish_structure = current_price < ema_ref
 
-    # Calibrated Reference Thresholds:
-    # BUY: Price > EMA100 + MACD(M30) positive + RSI >= 52
-    # SELL: Price < EMA100 + MACD(M30) negative + RSI <= 47
-    valid_buy = is_bullish_structure and macd_m30_pos and (rsi_ref >= 52 or rsi_m30 >= 52)
-    valid_sell = is_bearish_structure and (not macd_m30_pos) and (rsi_ref <= 47 or rsi_m30 <= 47)
+    mom_tf = None
+    rsi_val = 50
+    valid_buy = False
+    valid_sell = False
 
-    next_ticket_num = 18225
+    cascade = [
+        ("M30", macd_m30_pos, rsi_m30),
+        ("M15", macd_m15_pos, rsi_m15),
+        ("M5", macd_m5_pos, rsi_m5),
+        ("M1", macd_m1_pos, rsi_m1),
+    ]
+
+    if is_bullish_structure:
+        for tf_name, m_pos, r_val in cascade:
+            if m_pos and r_val >= 52:
+                valid_buy = True
+                mom_tf = tf_name
+                rsi_val = r_val
+                break
+    elif is_bearish_structure:
+        for tf_name, m_pos, r_val in cascade:
+            if (not m_pos) and r_val <= 47:
+                valid_sell = True
+                mom_tf = tf_name
+                rsi_val = r_val
+                break
+
+    next_ticket_num = 18500
     for s in signals:
         t = str(s.get("ticket", "")).replace("#", "")
         if t.isdigit() and int(t) >= next_ticket_num:
@@ -431,30 +468,34 @@ def main():
         swing_low = round(min(l30[-24:]), 2)
 
         if valid_buy:
-            trend_text = f"{tf_label} price above EMA100 by {ema_diff:.2f}, BUY structure intact."
-            macd_text = "MACD(M30) positive"
-            rsi_text = f"RSI({rsi_tf})={rsi_ref}"
+            trend_text = f"{struct_tf} price above EMA100 by {ema_diff:.2f}, BUY structure intact."
+            macd_text = f"MACD({mom_tf}) positive"
+            rsi_text = f"RSI({mom_tf})={rsi_val}"
             sup_dist = round(abs(current_price - swing_low))
             target_px = round(current_price + 20.0)
             plan_text = f"Support {round(swing_low)} ({sup_dist}pts away), target toward {target_px}."
             order_plans = [
-                ("BUY LIMIT", round(current_price - 0.40, 2), 8.00, 4.00),
-                ("BUY STOP", round(current_price + 1.20, 2), 9.00, 4.00),
+                ("BUY LIMIT", round(current_price - 0.35, 2), 9.00, 4.00),
+                ("BUY STOP", round(current_price + 1.10, 2), 9.00, 4.00),
             ]
         else:
-            trend_text = f"{tf_label} price below EMA100 by {ema_diff:.2f}, SELL structure intact."
-            macd_text = "MACD(M30) negative"
-            rsi_text = f"RSI({rsi_tf})={rsi_ref}"
+            trend_text = f"{struct_tf} price below EMA100 by {ema_diff:.2f}, SELL structure intact."
+            macd_text = f"MACD({mom_tf}) negative"
+            rsi_text = f"RSI({mom_tf})={rsi_val}"
             res_dist = round(abs(swing_high - current_price))
             target_px = round(current_price - 20.0)
             plan_text = f"Resistance {round(swing_high)} ({res_dist}pts away), target toward {target_px}."
             order_plans = [
-                ("SELL LIMIT", round(current_price + 0.40, 2), 8.00, 4.00),
-                ("SELL STOP", round(current_price - 1.50, 2), 9.00, 4.00),
+                ("SELL LIMIT", round(current_price + 0.35, 2), 9.00, 4.00),
+                ("SELL STOP", round(current_price - 1.20, 2), 9.00, 4.00),
             ]
 
         risk_notes = []
-        if stoch_m30 < 20 or stoch_m15 < 20:
+        if mom_tf == "M1" and (stoch_m1 < 20 or stoch_m1 > 80):
+            risk_notes.append(
+                "Stoch oversold on M1" if stoch_m1 < 20 else "Stoch overbought on M1"
+            )
+        elif stoch_m30 < 20 or stoch_m15 < 20:
             risk_notes.append("Stoch oversold on M30")
         elif stoch_m30 > 80 or stoch_m15 > 80:
             risk_notes.append("Stoch overbought on M15")
@@ -495,8 +536,9 @@ def main():
                 "tp3": f"{tp3_p:.2f}",
                 "tp3_hit": False,
                 "sl": f"{sl_p:.2f}",
-                "timeframe": tf_label,
+                "timeframe": mom_tf,
                 "created_at": created_str,
+                "closed_at": "",
                 "timeline": [
                     {"event": "Signal Created", "time": created_str, "pips": ""},
                 ],
