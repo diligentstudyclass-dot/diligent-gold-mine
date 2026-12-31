@@ -46,7 +46,7 @@ jobs:
               <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
               <application
-                  android:label="DILIGENT GOLD MINE"
+                  android:label="Diligent GoldMine"
                   android:name="${applicationName}"
                   android:icon="@mipmap/ic_launcher">
                   <activity
