@@ -1,6 +1,6 @@
 {
   "app_name": "DILIGENT GOLD MINE",
-  "last_updated": "2026-12-31T01:53:05.379070+01:00",
+  "last_updated": "2026-12-31T01:58:07.163055+01:00",
   "performance_overview": {
     "total_signals": 147,
     "win_rate": "36.1%",
@@ -15,12 +15,12 @@
       "status": "Running",
       "entry_matched": true,
       "grade": "A",
-      "total_pips": "+0.0",
+      "total_pips": "+50.0",
       "entry": "3525.37",
       "tp1": "3522.37",
-      "tp1_hit": false,
+      "tp1_hit": true,
       "tp2": "3520.37",
-      "tp2_hit": false,
+      "tp2_hit": true,
       "tp3": "3516.37",
       "tp3_hit": false,
       "sl": "3529.37",
@@ -36,6 +36,16 @@
         {
           "event": "Entry Matched",
           "time": "Dec 31, 01:53AM",
+          "pips": ""
+        },
+        {
+          "event": "TP1 Hit",
+          "time": "Dec 31, 01:58AM",
+          "pips": ""
+        },
+        {
+          "event": "TP2 Hit",
+          "time": "Dec 31, 01:58AM",
           "pips": ""
         }
       ],
@@ -7082,5 +7092,5 @@
     }
   ],
   "timezone": "Africa/Lagos (WAT, UTC+1)",
-  "live_price": 3523.06
+  "live_price": 3521.25
 }
