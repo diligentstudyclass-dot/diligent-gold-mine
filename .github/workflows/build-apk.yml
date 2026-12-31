@@ -95,7 +95,7 @@ jobs:
           </manifest>
           EOF
 
-          python3 -c '
+          python3 - << 'EOF'
           import pathlib
           for name in ["android/app/build.gradle.kts", "android/app/build.gradle"]:
               p = pathlib.Path(name)
@@ -104,26 +104,16 @@ jobs:
               txt = p.read_text()
               if name.endswith(".kts"):
                   if "isCoreLibraryDesugaringEnabled" not in txt:
-                      txt = txt.replace("compileOptions {", "compileOptions {
-        isCoreLibraryDesugaringEnabled = true")
+                      txt = txt.replace("compileOptions {", "compileOptions {\n        isCoreLibraryDesugaringEnabled = true")
                   if "desugar_jdk_libs" not in txt:
-                      txt += "
-dependencies {
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
-}
-"
+                      txt += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n'
               else:
                   if "coreLibraryDesugaringEnabled" not in txt:
-                      txt = txt.replace("compileOptions {", "compileOptions {
-        coreLibraryDesugaringEnabled true")
+                      txt = txt.replace("compileOptions {", "compileOptions {\n        coreLibraryDesugaringEnabled true")
                   if "desugar_jdk_libs" not in txt:
-                      txt += "
-dependencies {
-    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.4"
-}
-"
+                      txt += '\ndependencies {\n    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.4"\n}\n'
               p.write_text(txt)
-          '
+          EOF
 
       - name: Get Flutter dependencies
         run: flutter pub get
