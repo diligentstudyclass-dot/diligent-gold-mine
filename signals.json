@@ -1,6 +1,6 @@
 {
   "app_name": "DILIGENT GOLD MINE",
-  "last_updated": "2026-12-31T03:53:18.770318+01:00",
+  "last_updated": "2026-12-31T03:58:07.622205+01:00",
   "performance_overview": {
     "total_signals": 148,
     "win_rate": "40.9%",
@@ -12,15 +12,15 @@
       "ticket": "#18531",
       "symbol": "XAUUSD",
       "order_type": "BUY STOP",
-      "status": "Active",
-      "entry_matched": false,
+      "status": "Running",
+      "entry_matched": true,
       "grade": "A",
-      "total_pips": "+0.0",
+      "total_pips": "+50.0",
       "entry": "3563.81",
       "tp1": "3566.81",
-      "tp1_hit": false,
+      "tp1_hit": true,
       "tp2": "3568.81",
-      "tp2_hit": false,
+      "tp2_hit": true,
       "tp3": "3572.81",
       "tp3_hit": false,
       "sl": "3559.81",
@@ -32,6 +32,21 @@
           "event": "Signal Created",
           "time": "Dec 31, 03:53AM",
           "pips": ""
+        },
+        {
+          "event": "Entry Matched",
+          "time": "Dec 31, 03:58AM",
+          "pips": ""
+        },
+        {
+          "event": "TP1 Hit",
+          "time": "Dec 31, 03:58AM",
+          "pips": ""
+        },
+        {
+          "event": "TP2 Hit",
+          "time": "Dec 31, 03:58AM",
+          "pips": ""
         }
       ],
       "ai_summary": "M30 price above EMA100 by 30.68, BUY structure intact.",
@@ -40,21 +55,22 @@
       "rsi": "RSI(M30)=69",
       "volatility": "ATR=7.38 (low), Asian session.",
       "price_plan": "Support 3515 (48pts away), target toward 3583.",
-      "risk": "Stoch overbought on M15, CCI extreme on M15, manage position size."
+      "risk": "Stoch overbought on M15, CCI extreme on M15, manage position size.",
+      "matched_at": "Dec 31, 03:58AM"
     },
     {
       "ticket": "#18530",
       "symbol": "XAUUSD",
       "order_type": "BUY LIMIT",
-      "status": "Active",
-      "entry_matched": false,
+      "status": "Running",
+      "entry_matched": true,
       "grade": "A",
-      "total_pips": "+0.0",
+      "total_pips": "+50.0",
       "entry": "3562.36",
       "tp1": "3565.36",
-      "tp1_hit": false,
+      "tp1_hit": true,
       "tp2": "3567.36",
-      "tp2_hit": false,
+      "tp2_hit": true,
       "tp3": "3571.36",
       "tp3_hit": false,
       "sl": "3558.36",
@@ -66,6 +82,21 @@
           "event": "Signal Created",
           "time": "Dec 31, 03:53AM",
           "pips": ""
+        },
+        {
+          "event": "Entry Matched",
+          "time": "Dec 31, 03:58AM",
+          "pips": ""
+        },
+        {
+          "event": "TP1 Hit",
+          "time": "Dec 31, 03:58AM",
+          "pips": ""
+        },
+        {
+          "event": "TP2 Hit",
+          "time": "Dec 31, 03:58AM",
+          "pips": ""
         }
       ],
       "ai_summary": "M30 price above EMA100 by 30.68, BUY structure intact.",
@@ -74,7 +105,8 @@
       "rsi": "RSI(M30)=69",
       "volatility": "ATR=7.38 (low), Asian session.",
       "price_plan": "Support 3515 (48pts away), target toward 3583.",
-      "risk": "Stoch overbought on M15, CCI extreme on M15, manage position size."
+      "risk": "Stoch overbought on M15, CCI extreme on M15, manage position size.",
+      "matched_at": "Dec 31, 03:58AM"
     },
     {
       "ticket": "#18529",
@@ -7087,5 +7119,5 @@
     }
   ],
   "timezone": "Africa/Lagos (WAT, UTC+1)",
-  "live_price": 3562.71
+  "live_price": 3567.67
 }
