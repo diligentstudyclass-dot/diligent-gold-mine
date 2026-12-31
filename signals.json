@@ -1,6 +1,6 @@
 {
   "app_name": "DILIGENT GOLD MINE",
-  "last_updated": "2026-12-31T04:03:04.787627+01:00",
+  "last_updated": "2026-12-31T04:23:15.277209+01:00",
   "performance_overview": {
     "total_signals": 147,
     "win_rate": "40.9%",
@@ -12,13 +12,13 @@
       "ticket": "#18532",
       "symbol": "XAUUSD",
       "order_type": "BUY LIMIT",
-      "status": "Active",
-      "entry_matched": false,
+      "status": "Running",
+      "entry_matched": true,
       "grade": "A",
-      "total_pips": "+0.0",
+      "total_pips": "+30.0",
       "entry": "3563.56",
       "tp1": "3566.56",
-      "tp1_hit": false,
+      "tp1_hit": true,
       "tp2": "3568.56",
       "tp2_hit": false,
       "tp3": "3572.56",
@@ -32,6 +32,16 @@
           "event": "Signal Created",
           "time": "Dec 31, 04:03AM",
           "pips": ""
+        },
+        {
+          "event": "Entry Matched",
+          "time": "Dec 31, 04:18AM",
+          "pips": ""
+        },
+        {
+          "event": "TP1 Hit",
+          "time": "Dec 31, 04:23AM",
+          "pips": ""
         }
       ],
       "ai_summary": "M30 price above EMA100 by 30.13, BUY structure intact.",
@@ -40,7 +50,8 @@
       "rsi": "RSI(M30)=67",
       "volatility": "ATR=8.02 (low), Asian session.",
       "price_plan": "Support 3516 (48pts away), target toward 3584.",
-      "risk": "Stoch overbought on M15, CCI extreme on M15, manage position size."
+      "risk": "Stoch overbought on M15, CCI extreme on M15, manage position size.",
+      "matched_at": "Dec 31, 04:18AM"
     },
     {
       "ticket": "#18531",
@@ -7103,5 +7114,5 @@
     }
   ],
   "timezone": "Africa/Lagos (WAT, UTC+1)",
-  "live_price": 3563.91
+  "live_price": 3565.79
 }
