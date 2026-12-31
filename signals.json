@@ -1,21 +1,61 @@
 {
   "app_name": "DILIGENT GOLD MINE",
-  "last_updated": "2026-12-31T01:33:06.958143+01:00",
+  "last_updated": "2026-12-31T01:53:05.379070+01:00",
   "performance_overview": {
     "total_signals": 147,
-    "win_rate": "37.3%",
-    "total_pips": "-341.1",
-    "profitable_days": "1/2"
+    "win_rate": "36.1%",
+    "total_pips": "-381.9",
+    "profitable_days": "1/3"
   },
   "signals": [
+    {
+      "ticket": "#18513",
+      "symbol": "XAUUSD",
+      "order_type": "SELL LIMIT",
+      "status": "Running",
+      "entry_matched": true,
+      "grade": "A",
+      "total_pips": "+0.0",
+      "entry": "3525.37",
+      "tp1": "3522.37",
+      "tp1_hit": false,
+      "tp2": "3520.37",
+      "tp2_hit": false,
+      "tp3": "3516.37",
+      "tp3_hit": false,
+      "sl": "3529.37",
+      "timeframe": "M30",
+      "created_at": "Dec 31, 01:48AM",
+      "closed_at": "",
+      "timeline": [
+        {
+          "event": "Signal Created",
+          "time": "Dec 31, 01:48AM",
+          "pips": ""
+        },
+        {
+          "event": "Entry Matched",
+          "time": "Dec 31, 01:53AM",
+          "pips": ""
+        }
+      ],
+      "ai_summary": "M15 price below EMA100 by 4.67, SELL structure intact.",
+      "structure_trend": "M15 price below EMA100 by 4.67, SELL structure intact.",
+      "macd": "MACD(M30) negative",
+      "rsi": "RSI(M30)=46",
+      "volatility": "ATR=3.54 (low), Asian session.",
+      "price_plan": "Resistance 3553 (28pts away), target toward 3505.",
+      "risk": "Stoch=54 neutral on M30, manage position size.",
+      "matched_at": "Dec 31, 01:53AM"
+    },
     {
       "ticket": "#18512",
       "symbol": "XAUUSD",
       "order_type": "SELL STOP",
-      "status": "Running",
+      "status": "SL Hit",
       "entry_matched": true,
       "grade": "A",
-      "total_pips": "+30.0",
+      "total_pips": "-40.0",
       "entry": "3520.67",
       "tp1": "3517.67",
       "tp1_hit": true,
@@ -26,7 +66,7 @@
       "sl": "3524.67",
       "timeframe": "M30",
       "created_at": "Dec 31, 12:43AM",
-      "closed_at": "",
+      "closed_at": "Dec 31, 01:48AM",
       "timeline": [
         {
           "event": "Signal Created",
@@ -42,6 +82,11 @@
           "event": "TP1 Hit",
           "time": "Dec 31, 12:53AM",
           "pips": ""
+        },
+        {
+          "event": "SL Hit",
+          "time": "Dec 31, 01:48AM",
+          "pips": "-40 Pips"
         }
       ],
       "ai_summary": "M30 price below EMA100 by 10.22, SELL structure intact.",
@@ -7034,53 +7079,8 @@
       "risk": "oversold on M30, manage position size.",
       "matched_at": "Dec 29, 09:43PM",
       "closed_at": "Dec 29, 09:53PM"
-    },
-    {
-      "ticket": "#18355",
-      "symbol": "XAUUSD",
-      "order_type": "SELL LIMIT",
-      "status": "Exited",
-      "entry_matched": true,
-      "grade": "A+",
-      "total_pips": "+0.8",
-      "entry": "3555.68",
-      "tp1": "3552.68",
-      "tp1_hit": false,
-      "tp2": "3550.68",
-      "tp2_hit": false,
-      "tp3": "3546.68",
-      "tp3_hit": false,
-      "sl": "3559.68",
-      "timeframe": "M30",
-      "created_at": "Dec 29, 09:23PM",
-      "timeline": [
-        {
-          "event": "Signal Created",
-          "time": "Dec 29, 09:23PM",
-          "pips": ""
-        },
-        {
-          "event": "Entry Matched",
-          "time": "Dec 29, 09:28PM",
-          "pips": ""
-        },
-        {
-          "event": "Exit",
-          "time": "Dec 29, 09:48PM",
-          "pips": "+1 Pips"
-        }
-      ],
-      "ai_summary": "M30 price below EMA100 by 50.83, SELL structure intact.",
-      "structure_trend": "M30 price below EMA100 by 50.83, SELL structure intact.",
-      "macd": "MACD(M15) negative",
-      "rsi": "RSI(M30)=15",
-      "volatility": "ATR=8.06 (low), US active.",
-      "price_plan": "Resistance 3595 (40pts away), target toward 3537.",
-      "risk": "oversold on M30, manage position size.",
-      "matched_at": "Dec 29, 09:28PM",
-      "closed_at": "Dec 29, 09:48PM"
     }
   ],
   "timezone": "Africa/Lagos (WAT, UTC+1)",
-  "live_price": 3520.32
+  "live_price": 3523.06
 }
