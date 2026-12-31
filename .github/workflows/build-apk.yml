@@ -34,7 +34,7 @@ jobs:
       - name: Generate Android platform files
         run: flutter create . --org com.diligentstudyclass --project-name diligent_gold_mine
 
-      - name: Configure AndroidManifest.xml
+      - name: Configure AndroidManifest.xml and Gradle Desugaring
         run: |
           mkdir -p android/app/src/main
           cat << 'EOF' > android/app/src/main/AndroidManifest.xml
@@ -94,6 +94,36 @@ jobs:
               </queries>
           </manifest>
           EOF
+
+          python3 -c '
+          import pathlib
+          for name in ["android/app/build.gradle.kts", "android/app/build.gradle"]:
+              p = pathlib.Path(name)
+              if not p.exists():
+                  continue
+              txt = p.read_text()
+              if name.endswith(".kts"):
+                  if "isCoreLibraryDesugaringEnabled" not in txt:
+                      txt = txt.replace("compileOptions {", "compileOptions {
+        isCoreLibraryDesugaringEnabled = true")
+                  if "desugar_jdk_libs" not in txt:
+                      txt += "
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+}
+"
+              else:
+                  if "coreLibraryDesugaringEnabled" not in txt:
+                      txt = txt.replace("compileOptions {", "compileOptions {
+        coreLibraryDesugaringEnabled true")
+                  if "desugar_jdk_libs" not in txt:
+                      txt += "
+dependencies {
+    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.4"
+}
+"
+              p.write_text(txt)
+          '
 
       - name: Get Flutter dependencies
         run: flutter pub get
